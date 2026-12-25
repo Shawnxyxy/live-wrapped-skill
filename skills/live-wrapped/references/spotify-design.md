@@ -1,8 +1,8 @@
-# Spotify Wrapped 2026 Visual System (v3)
+# Spotify Wrapped 2026 Visual System
 
 This document defines the authentic **Spotify Wrapped 2026** visual language fused with an **Abstracted Straight-Line Liquid Soundwave 3D Globe** for `Live Wrapped`.
 
-## 1. Four Core Pillars (Why v3 Looks Like Official Spotify Wrapped 2026)
+## 1. Four Core Pillars (Why It Looks Like Official Spotify Wrapped 2026)
 
 1. **WebGL Liquid Thermal Topographic Contour Shader**:
    - Full-bleed GLSL fragment shader (`createThermalRenderer`) using 2-stage domain-warped simplex noise folded into crisp **thermal heat-map color bands**, subtle topographic elevation isolines, and analog film grain — NOT thin wireframe strokes or flat colors.

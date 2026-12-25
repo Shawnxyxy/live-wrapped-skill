@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Zero-dependency builder for Live Wrapped v3.
+Zero-dependency builder for Live Wrapped.
 - Embeds local NASA Black Marble earth texture and open-source display fonts
   (Archivo Black, Syne, Smiley Sans) directly into the standalone HTML.
 - Compresses user ticket/photo images via macOS `sips` (or Pillow fallback) into Base64.
@@ -334,7 +334,7 @@ def enrich_data(data: dict, base_dir: Path, max_dim: int, quality: int) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build standalone Live Wrapped v3 HTML from JSON + template.")
+    parser = argparse.ArgumentParser(description="Build standalone Live Wrapped HTML from JSON + template.")
     parser.add_argument("--data", required=True, help="Path to input JSON data file.")
     parser.add_argument("--output", required=True, help="Path to output standalone HTML file.")
     parser.add_argument(
