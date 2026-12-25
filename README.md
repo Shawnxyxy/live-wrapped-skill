@@ -4,9 +4,7 @@
 
 > 把散落在大麦、猫眼、秀动、Ticketmaster 和相册里的门票截图与现场照，用 **WebGL 液态热成像等高线 + 得意黑/Archivo Black 海报字体 + 抽象纯直线声波 3D 液态地球仪** 一键变成极简、可交互、可换肤、可导出 9:16 高清海报的年度现场档案。
 
-![Live Wrapped Preview](./docs/preview.png)
-
-👉 **在线试玩 Live Demo**：[打开 2025–2026 互动年报 Demo](https://shawnxyxy.github.io/live-wrapped-skill/examples/demo-2026-live-wrapped.html)（无需下载，手机或电脑浏览器直接滑动体验、拖拽旋转 3D 地球）
+![Live Wrapped Preview](docs/preview.jpg)
 
 MIT License · 兼容 **Claude Code / Antigravity / Cursor / Codex / OpenClaw**
 
@@ -64,7 +62,7 @@ live-wrapped-skill/
 ├── README.md
 ├── LICENSE
 ├── docs/
-│   └── preview.png                    # README 首屏横排四联高清预览图
+│   └── preview.jpg                    # README 首屏横排四联高清预览图
 ├── examples/
 │   ├── assets/                        # 脱敏示例票根图（演示 coverMode 与 coverCrop）
 │   ├── demo-data.json                 # 含 2 张示例票根 + 5 场真实场馆示例
