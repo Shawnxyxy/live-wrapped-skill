@@ -52,6 +52,7 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
+    overscroll-behavior: none;
     background: #040407;
     color: var(--paper);
     font-family: var(--font-sans);
@@ -62,6 +63,7 @@
   .stage {
     position: relative;
     width: 100%;
+    height: 100vh;
     height: 100dvh;
     display: flex;
     align-items: center;
@@ -141,18 +143,17 @@
   /* Story Progress Bar */
   .progress-wrap {
     position: absolute;
-    top: 12px;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
     left: 12px;
     right: 12px;
     z-index: 55;
     display: flex;
     gap: 5px;
-    padding-top: env(safe-area-inset-top, 0px);
   }
   .progress-seg {
     flex: 1;
-    height: 14px;
-    padding: 5px 0;
+    height: 28px;
+    padding: 12px 0;
     background: transparent;
     border: none;
     cursor: pointer;
@@ -160,26 +161,28 @@
     align-items: center;
   }
   .progress-track {
+    display: block;
     width: 100%;
-    height: 2.5px;
+    height: 3px;
     border-radius: 99px;
-    background: rgba(255,255,255,0.32);
+    background: rgba(255,255,255,0.22);
     overflow: hidden;
   }
   .progress-fill {
+    display: block;
     height: 100%;
     width: 0%;
     border-radius: 99px;
     background: #FFFFFF;
-    transition: width .24s ease;
+    transition: width .24s ease, background-color .24s ease, box-shadow .24s ease;
   }
-  .progress-seg.done .progress-fill,
-  .progress-seg.active .progress-fill { width: 100%; }
+  .progress-seg.done .progress-fill { width: 100%; background: rgba(255,255,255,0.68); }
+  .progress-seg.active .progress-fill { width: 100%; background: var(--lime); box-shadow: 0 0 8px rgba(226,255,62,0.72); }
 
   /* Minimal global per-slide HD PNG save pill (hidden on Slide 7) */
   .global-save-btn {
     position: absolute;
-    top: 36px;
+    top: calc(env(safe-area-inset-top, 0px) + 38px);
     right: 16px;
     z-index: 45;
     height: 28px;
@@ -386,7 +389,6 @@
   /* ==================== SLIDE 2: GIG-POSTER STATS ==================== */
   .p2-title {
     margin: 10px 0 0;
-    padding-right: 78px;
     font-family: var(--font-display-zh);
     font-size: 32px;
     line-height: 1.05;
@@ -657,7 +659,7 @@
 
   .globe-topbar {
     position: absolute;
-    top: 36px;
+    top: calc(env(safe-area-inset-top, 0px) + 38px);
     left: 16px;
     right: 92px;
     z-index: 40;
@@ -703,7 +705,7 @@
 
   .filter-popover {
     position: absolute;
-    top: 82px; left: 16px;
+    top: calc(env(safe-area-inset-top, 0px) + 86px); left: 16px;
     z-index: 48;
     width: min(260px, calc(100% - 32px));
     max-height: 320px;
@@ -747,7 +749,7 @@
   .artist-opt-count { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
 
   .globe-caption {
-    position: absolute; left: 20px; right: 72px; bottom: 20px; z-index: 6; pointer-events: none;
+    position: absolute; left: 20px; right: 72px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); z-index: 6; pointer-events: none;
   }
   .globe-caption .kicker { color: rgba(255,255,255,0.92); font-size: 9.5px; }
   .globe-poster-title {
@@ -769,7 +771,7 @@
   }
 
   .globe-bottom {
-    position: absolute; right: 16px; bottom: 20px; z-index: 40;
+    position: absolute; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); z-index: 40;
     display: flex; align-items: flex-end; justify-content: flex-end; pointer-events: none;
   }
   .globe-zoom-col {
@@ -1324,7 +1326,7 @@
     border-radius: 26px 26px 0 0;
     background: #0D0F16;
     border-top: 1px solid rgba(255,255,255,0.22);
-    padding: 12px 18px 24px; color: #fff;
+    padding: 12px 18px calc(env(safe-area-inset-bottom, 0px) + 24px); color: #fff;
     transform: translateY(100%); transition: transform .24s cubic-bezier(.22,1,.36,1);
     box-shadow: 0 -20px 60px rgba(0,0,0,0.72);
   }
@@ -1344,10 +1346,73 @@
   .detail-cell-v { font-size: 12px; font-weight: 700; margin-top: 3px; word-break: break-word; }
 
   .lightbox-img { max-width: 100%; max-height: 76%; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.28); box-shadow: 0 24px 64px rgba(0,0,0,0.8); object-fit: contain; }
-  .lightbox-cap { position: absolute; bottom: 24px; left: 20px; right: 20px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.9); }
+  .lightbox-cap { position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); left: 20px; right: 20px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.9); }
+
+  /* Mobile Save Image Preview Modal (long-press safe for Doubao/WeChat/iOS Safari) */
+  #savePreviewOverlay {
+    flex-direction: column;
+    gap: 14px;
+    padding: calc(env(safe-area-inset-top, 0px) + 52px) 22px calc(env(safe-area-inset-bottom, 0px) + 26px);
+    background: rgba(4,4,8,0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+  .save-close-btn {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 14px);
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.28);
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    font-size: 20px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .save-preview-img {
+    max-width: 100%;
+    max-height: calc(100% - 64px);
+    border-radius: 16px;
+    border: 1.5px solid rgba(255,255,255,0.26);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.85);
+    object-fit: contain;
+    user-select: auto;
+    -webkit-user-select: auto;
+    -webkit-touch-callout: default;
+    pointer-events: auto;
+  }
+  .save-modal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .save-hint {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.02em;
+  }
+  .save-share-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 7px 14px;
+    background: var(--lime);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
 
   .toast {
-    position: absolute; top: 52px; left: 50%; transform: translate(-50%, -10px);
+    position: absolute; top: calc(env(safe-area-inset-top, 0px) + 54px); left: 50%; transform: translate(-50%, -10px);
     z-index: 95; padding: 8px 14px; border-radius: 999px;
     background: var(--lime); color: var(--ink); font-size: 11.5px; font-weight: 800;
     opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; white-space: nowrap;
@@ -1357,8 +1422,32 @@
   @media (max-width: 520px) {
     .desktop-nav-btn { display: none; }
     .stage { padding-bottom: 0; }
-    .phone-frame { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+    .phone-frame { width: 100vw; height: 100vh; height: 100dvh; border-radius: 0; box-shadow: none; }
     .slide-inner { padding: calc(env(safe-area-inset-top, 0px) + 46px) 22px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+  }
+  @media (max-height: 700px) {
+    .slide-inner { padding-top: calc(env(safe-area-inset-top, 0px) + 42px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+    .p4-title, .p5-title, .p2-title { font-size: 27px; }
+    .card-arena { padding: 4px 0; }
+    .trading-card { max-width: 248px; padding: 9px; border-radius: 15px; }
+    .tc-media { aspect-ratio: 3 / 3.2; border-radius: 9px; }
+    .tc-artist strong { font-size: 22px; }
+    .tc-body { padding: 7px 2px 1px; }
+    .tc-stats { margin-top: 6px; padding-top: 6px; }
+    .p6-totem { width: 124px; height: 124px; margin: 4px auto 6px; }
+    .p6-totem svg { width: 124px; height: 124px; }
+    .p6-title-zh { font-size: 32px; }
+    .p6-desc { font-size: 12px; margin-top: 8px; line-height: 1.48; }
+    .p6-traits { margin-top: 8px; }
+    .p6-dna { margin-top: 10px; padding: 7px 0; }
+    .p6-book-row { margin-top: 6px; padding-top: 10px; }
+    .book-cover { width: 52px; height: 70px; }
+    .p7-mini-globe-wrap { width: 78px; height: 78px; }
+    .p7-brand { font-size: 32px; }
+    .p7-list { gap: 6px; margin-top: 6px; }
+    .p7-row img { width: 32px; height: 32px; }
+    .p7-row-artist { font-size: 17px; }
+    .p7-controls { margin-top: 10px; }
   }
 </style>
 </head>
@@ -1635,6 +1724,16 @@
     <div class="overlay" id="lightboxOverlay" style="flex-direction:column;gap:12px;">
       <img class="lightbox-img" id="lightboxImg" alt="真实票根凭证" />
       <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+
+    <!-- Mobile Save Image Preview Overlay -->
+    <div class="overlay" id="savePreviewOverlay">
+      <button class="save-close-btn" id="closeSavePreviewBtn" type="button" aria-label="关闭">×</button>
+      <img class="save-preview-img" id="savePreviewImg" alt="长按保存高清海报" />
+      <div class="save-modal-bar">
+        <span class="save-hint">长按图片保存到相册</span>
+        <button class="save-share-btn" id="nativeShareBtn" type="button" hidden>系统分享存图</button>
+      </div>
     </div>
 
     <div class="toast" id="toast">已保存</div>
@@ -3422,12 +3521,50 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
     while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
     return s + "…";
   }
+  let pendingSaveCanvas = null, pendingSaveName = "";
+  const savePreviewOverlay = document.getElementById("savePreviewOverlay");
+  const savePreviewImg = document.getElementById("savePreviewImg");
+  const nativeShareBtn = document.getElementById("nativeShareBtn");
+
+  function canSharePngFile() {
+    try {
+      if (!navigator.share || !navigator.canShare || typeof File === "undefined") return false;
+      const probe = new File([new Uint8Array([137, 80, 78, 71])], "probe.png", { type: "image/png" });
+      return navigator.canShare({ files: [probe] });
+    } catch (_) {
+      return false;
+    }
+  }
+
   function triggerDownload(canvas, filename) {
+    const isMobileSave = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)
+      || (navigator.maxTouchPoints > 1 && window.innerWidth <= 820);
+    if (isMobileSave) {
+      pendingSaveCanvas = canvas;
+      pendingSaveName = filename;
+      savePreviewImg.src = canvas.toDataURL("image/png");
+      nativeShareBtn.hidden = !canSharePngFile();
+      savePreviewOverlay.classList.add("open");
+      return true;
+    }
     const a = document.createElement("a");
     a.href = canvas.toDataURL("image/png");
     a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
+    return false;
   }
+
+  document.getElementById("closeSavePreviewBtn").addEventListener("click", () => {
+    savePreviewOverlay.classList.remove("open", "instant");
+  });
+  nativeShareBtn.addEventListener("click", () => {
+    if (!pendingSaveCanvas) return;
+    pendingSaveCanvas.toBlob(blob => {
+      if (!blob) return;
+      const file = new File([blob], pendingSaveName || "live-wrapped.png", { type: "image/png" });
+      navigator.share({ files: [file], title: pendingSaveName || "Live Wrapped" }).catch(() => {});
+    }, "image/png");
+  });
 
   function createThermalPosterCanvas(palIdx, seed) {
     const pal = THERMAL_PALETTES[palIdx] || THERMAL_PALETTES[0];
@@ -3527,7 +3664,7 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
       ctx.fillText(trunc(ctx, `${openingShow.date} · ${openingShow.venue}`, 760), 242, 1784);
     }
 
-    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-01-cover.png`); showToast("已保存第 1 页高清海报"); }
+    if (!skipDownload && !triggerDownload(c, `live-wrapped-${YEAR_LABEL}-01-cover.png`)) showToast("已保存第 1 页高清海报");
     return c;
   }
 
@@ -3600,7 +3737,7 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
     ctx.fillStyle = "rgba(255,255,255,0.52)";
     ctx.fillRect(72, 1740, 936, 3);
 
-    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-02-stats.png`); showToast("已保存第 2 页高清海报"); }
+    if (!skipDownload && !triggerDownload(c, `live-wrapped-${YEAR_LABEL}-02-stats.png`)) showToast("已保存第 2 页高清海报");
     return c;
   }
 
@@ -3713,7 +3850,7 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
     ctx.font = '800 26px "SF Mono", "PingFang SC", monospace';
     ctx.fillText(trunc(ctx, formatGlobeMetaLine(filtered, cityCount), 920), 72, 1832);
 
-    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-03-globe.png`); showToast("已保存第 3 页 3D 星图海报"); }
+    if (!skipDownload && !triggerDownload(c, `live-wrapped-${YEAR_LABEL}-03-globe.png`)) showToast("已保存第 3 页 3D 星图海报");
     return c;
   }
 
@@ -3803,7 +3940,7 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
       ctx.fillText(trunc(ctx, `${s.date} · ${(s.seat || "现场票").slice(0, 12)}`, 290), cx + 468, my + mh + 266);
     }
 
-    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-04-card.png`); showToast("已保存第 4 页高光收藏卡"); }
+    if (!skipDownload && !triggerDownload(c, `live-wrapped-${YEAR_LABEL}-04-card.png`)) showToast("已保存第 4 页高光收藏卡");
     return c;
   }
 
@@ -3896,7 +4033,7 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
       ctx.fillText(m.s, mx, 1784);
     });
 
-    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-05-wall.png`); showToast("已保存第 5 页票根瞬间墙"); }
+    if (!skipDownload && !triggerDownload(c, `live-wrapped-${YEAR_LABEL}-05-wall.png`)) showToast("已保存第 5 页票根瞬间墙");
     return c;
   }
 
@@ -4017,7 +4154,7 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
     ctx.font = '500 28px "PingFang SC", "Helvetica Neue", sans-serif';
     ctx.fillText(trunc(ctx, PERSONA.bookSubtitle, 720), 278, 1766);
 
-    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-06-persona.png`); showToast("已保存第 6 页年度人格海报"); }
+    if (!skipDownload && !triggerDownload(c, `live-wrapped-${YEAR_LABEL}-06-persona.png`)) showToast("已保存第 6 页年度人格海报");
     return c;
   }
 
@@ -4153,8 +4290,7 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
     ctx.fillText(`SKIN // ${pal.name}`, 1008, 1832);
     ctx.textAlign = "left";
 
-    if (!skipDownload) {
-      triggerDownload(c, `live-wrapped-${YEAR_LABEL}-${pal.id}.png`);
+    if (!skipDownload && !triggerDownload(c, `live-wrapped-${YEAR_LABEL}-${pal.id}.png`)) {
       showToast(`已导出 ${pal.name} 9:16 高清海报`);
     }
     return c;
@@ -4278,15 +4414,28 @@ window.__LIVE_WRAPPED_DATA__ = {"meta":{"title":"LIVE WRAPPED","subtitle":"你�
     else if (e.key === "ArrowLeft") goToSlide(currentSlide - 1);
   });
 
-  let sx = null, sy = null;
+  let sx = null, sy = null, swipeAllowed = false;
   phoneFrame.addEventListener("touchstart", e => {
-    if (currentSlide === 2 || e.target.closest(".overlay.open")) return;
-    if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+    swipeAllowed = false;
+    if (e.target.closest(".overlay.open") || e.touches.length !== 1) return;
+    const t0 = e.touches[0];
+    if (currentSlide === 2) {
+      if (e.target.closest(".globe-zoom-col, #filterPill, #filterPopover, #globalSaveBtn, .globe-pin")) return;
+      const r = phoneFrame.getBoundingClientRect();
+      const lx = t0.clientX - r.left;
+      const ly = t0.clientY - r.top;
+      const inEdge = lx < 28 || lx > r.width - 28;
+      const inTop = ly < 92;
+      const inBottom = ly > r.height - 110;
+      if (!inEdge && !inTop && !inBottom) return;
+    }
+    sx = t0.clientX; sy = t0.clientY;
+    swipeAllowed = true;
   }, { passive: true });
   phoneFrame.addEventListener("touchend", e => {
-    if (sx == null || currentSlide === 2) return;
+    if (!swipeAllowed || sx == null) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    sx = null;
+    sx = null; swipeAllowed = false;
     if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) goToSlide(currentSlide + (dx < 0 ? 1 : -1));
   }, { passive: true });
 
