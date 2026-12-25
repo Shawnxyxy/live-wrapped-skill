@@ -1,0 +1,4359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<title>Live Wrapped 2026</title>
+<style>
+  /*__EMBEDDED_FONTS_CSS__*/
+
+  :root {
+    --ink: #07070B;
+    --space: #020307;
+    --paper: #F5F2EB;
+    --lime: #E2FF3E;
+    --cyan: #57E8FF;
+    --magenta: #FF2975;
+    --coral: #FF551A;
+    --lavender: #C393FF;
+    --font-display-en: "Archivo Black", "Syne", "Helvetica Neue", sans-serif;
+    --font-display-zh: "Smiley Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-sans: "PingFang SC", "Helvetica Neue", "SF Pro Display", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Menlo", "Consolas", monospace;
+    --frame-w: min(414px, calc(87dvh * 9 / 16));
+    --frame-h: min(736px, 87dvh);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #040407;
+    color: var(--paper);
+    font-family: var(--font-sans);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding-bottom: 28px;
+    background: radial-gradient(circle at 50% 42%, #131120 0%, #050508 62%, #010102 100%);
+  }
+
+  .desktop-nav-btn {
+    position: relative;
+    z-index: 20;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(14,14,20,0.68);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .desktop-nav-btn:hover:not(:disabled) {
+    border-color: var(--lime);
+    color: var(--lime);
+    transform: scale(1.06);
+  }
+  .desktop-nav-btn:disabled { opacity: 0.22; cursor: default; }
+
+  /* 9:16 Phone Bezel */
+  .phone-frame {
+    position: relative;
+    z-index: 10;
+    width: var(--frame-w);
+    height: var(--frame-h);
+    border-radius: 36px;
+    overflow: hidden;
+    background: #06060A;
+    box-shadow:
+      0 34px 100px rgba(0,0,0,0.85),
+      0 0 0 1px rgba(255,255,255,0.16),
+      0 0 0 8px #0E0E13,
+      0 0 0 9px rgba(255,255,255,0.08);
+  }
+
+  /* Shared WebGL Spotify 2026 Thermal Topographic Contour Background */
+  #thermalBg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+    transition: opacity .28s ease;
+  }
+  .phone-frame.globe-active #thermalBg { opacity: 0; pointer-events: none; }
+
+  /* Subtle dark scrim for effortless editorial typography contrast */
+  .poster-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 44%, rgba(4,4,8,0.22) 0%, rgba(4,4,8,0.58) 100%),
+      linear-gradient(180deg, rgba(4,4,8,0.58) 0%, rgba(4,4,8,0.24) 38%, rgba(4,4,8,0.34) 68%, rgba(4,4,8,0.78) 100%);
+    transition: opacity .28s ease;
+  }
+  .phone-frame.globe-active .poster-scrim { opacity: 0; }
+
+  /* Story Progress Bar */
+  .progress-wrap {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 55;
+    display: flex;
+    gap: 5px;
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .progress-seg {
+    flex: 1;
+    height: 14px;
+    padding: 5px 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+  }
+  .progress-track {
+    width: 100%;
+    height: 2.5px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.32);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    background: #FFFFFF;
+    transition: width .24s ease;
+  }
+  .progress-seg.done .progress-fill,
+  .progress-seg.active .progress-fill { width: 100%; }
+
+  /* Minimal global per-slide HD PNG save pill (hidden on Slide 7) */
+  .global-save-btn {
+    position: absolute;
+    top: 36px;
+    right: 16px;
+    z-index: 45;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(14,17,26,0.68);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: rgba(255,255,255,0.95);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.42);
+    transition: transform .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .global-save-btn:hover { transform: scale(1.05); border-color: var(--lime); color: var(--lime); }
+  .phone-frame.final-active .global-save-btn { display: none; }
+
+  /* Slides */
+  .slides { position: relative; width: 100%; height: 100%; z-index: 3; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px) scale(1.015);
+    transition: opacity .34s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1), visibility .34s;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    z-index: 5;
+  }
+
+  .slide-inner {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 46px 24px 26px;
+    min-height: 0;
+  }
+
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.9);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.45);
+  }
+  .kicker-mark {
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    background: var(--lime);
+  }
+
+  .slanted {
+    font-family: var(--font-display-zh), var(--font-display-en);
+    transform: skewX(-6deg);
+    transform-origin: left center;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  .slide .anim {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity .48s cubic-bezier(.16,1,.3,1), transform .54s cubic-bezier(.16,1,.3,1);
+  }
+  .slide.active .anim { opacity: 1; transform: translateY(0); }
+  .slide.active .anim.d1 { transition-delay: .04s; }
+  .slide.active .anim.d2 { transition-delay: .10s; }
+  .slide.active .anim.d3 { transition-delay: .17s; }
+  .slide.active .anim.d4 { transition-delay: .24s; }
+  .slide.active .anim.d5 { transition-delay: .31s; }
+
+  /* Hairline editorial rule (replaces dashboard boxes) */
+  .h-rule {
+    width: 100%;
+    height: 1px;
+    background: rgba(255,255,255,0.42);
+    margin: 12px 0;
+  }
+
+  /* ==================== SLIDE 1: COVER ==================== */
+  .p1-brand {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .p1-hero {
+    margin-top: auto;
+    margin-bottom: auto;
+    padding-bottom: 14px;
+  }
+  .p1-year {
+    font-family: var(--font-display-en);
+    font-size: clamp(36px, 9.8vw, 48px);
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    color: var(--lime);
+    white-space: nowrap;
+    transform: skewX(-9deg);
+    transform-origin: left center;
+    text-shadow: 0 12px 38px rgba(0,0,0,0.55);
+  }
+  .p1-wordmark {
+    margin-top: 6px;
+    font-family: var(--font-display-en);
+    font-size: clamp(48px, 13.4vw, 64px);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    color: #FFFFFF;
+    text-transform: uppercase;
+    transform: skewX(-9deg);
+    transform-origin: left center;
+    text-shadow: 0 12px 42px rgba(0,0,0,0.5);
+  }
+  .p1-zh {
+    margin-top: 16px;
+    font-family: var(--font-display-zh);
+    font-size: 27px;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+    text-shadow: 0 4px 20px rgba(0,0,0,0.55);
+  }
+  .p1-meta-line {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--lime);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  }
+  .p1-opening {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1.5px solid rgba(255,255,255,0.48);
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    position: relative;
+    z-index: 12;
+  }
+  .p1-open-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+  }
+  .p1-open-copy { min-width: 0; flex: 1; }
+  .p1-open-k {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--lime);
+    text-transform: uppercase;
+  }
+  .p1-open-artist {
+    font-family: var(--font-display-zh);
+    font-size: 22px;
+    line-height: 1.1;
+    color: #fff;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .p1-open-meta {
+    font-size: 11px;
+    color: rgba(255,255,255,0.84);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  /* ==================== SLIDE 2: GIG-POSTER STATS ==================== */
+  .p2-title {
+    margin: 10px 0 0;
+    padding-right: 78px;
+    font-family: var(--font-display-zh);
+    font-size: 32px;
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    color: #FFFFFF;
+    text-shadow: 0 6px 24px rgba(0,0,0,0.42);
+  }
+  .p2-span {
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #FFF2A6;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .p2-block {
+    margin-top: auto;
+    margin-bottom: auto;
+    padding: 6px 0;
+  }
+  .p2-mega-row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .p2-mega-num {
+    font-family: var(--font-display-en);
+    font-size: clamp(104px, 28vw, 134px);
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+    color: #FFFFFF;
+    transform: skewX(-7deg);
+    text-shadow: 0 14px 40px rgba(0,0,0,0.4);
+  }
+  .p2-mega-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .p2-mega-label strong {
+    font-family: var(--font-display-zh);
+    font-size: 30px;
+    line-height: 1;
+    color: #FFF2A6;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.45);
+  }
+  .p2-mega-label span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.88);
+  }
+  .p2-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1.5px solid rgba(255,255,255,0.52);
+  }
+  .p2-row-k {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .p2-row-k strong {
+    font-family: var(--font-display-zh);
+    font-size: 20px;
+    color: #FFFFFF;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.45);
+  }
+  .p2-row-k span {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.78);
+    text-transform: uppercase;
+  }
+  .p2-row-v {
+    font-family: var(--font-display-en);
+    font-size: clamp(32px, 8.8vw, 42px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: #FFF2A6;
+    transform: skewX(-6deg);
+    text-shadow: 0 6px 24px rgba(0,0,0,0.48);
+    white-space: nowrap;
+  }
+  .p2-foot {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1.5px solid rgba(255,255,255,0.52);
+  }
+  .receipt-btn {
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-display-zh);
+    font-size: 16px;
+    letter-spacing: 0.03em;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.42);
+    transition: transform .16s ease;
+    flex-shrink: 0;
+  }
+  .receipt-btn:hover { transform: translateY(-2px) scale(1.03); }
+  .receipt-btn svg { width: 15px; height: 15px; }
+
+  /* ==================== SLIDE 3: THERMAL SOUNDWAVE 3D GLOBE ==================== */
+  .slide-3 { background: #05050B; color: #fff; }
+  .globe-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    touch-action: none;
+    cursor: grab;
+  }
+  .globe-stage:active { cursor: grabbing; }
+  #globeWebGL, #globeOverlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #globeWebGL { z-index: 2; }
+  #globeOverlay { z-index: 3; pointer-events: none; }
+  #globeStarsBg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .globe-pins-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  @keyframes pinPopIn {
+    0% {
+      opacity: 0;
+      transform: translateY(12px) scale(0.66);
+    }
+    68% {
+      opacity: 1;
+      transform: translateY(-2px) scale(1.06);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes tagFadeUp {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, 9px) scale(0.92);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, 4px) scale(1);
+    }
+  }
+
+  .globe-pin {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translate(-50%, calc(-100% - 10px));
+    pointer-events: auto;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    padding: 0;
+    will-change: transform, opacity;
+  }
+  .pin-inner {
+    position: relative;
+    transform-origin: center bottom;
+    animation: pinPopIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--pin-delay, 0ms) both;
+  }
+  .globe-pin:hover .pin-card { transform: scale(1.09); border-color: var(--lime); }
+  .pin-stack-back {
+    position: absolute;
+    top: -3px;
+    left: 3px;
+    width: 42px;
+    height: 42px;
+    border-radius: 6px;
+    background: rgba(226,255,62,0.55);
+    transform: rotate(5deg);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .pin-card {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    border: 1.8px solid #FFFFFF;
+    background: #07070B;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.76), 0 0 18px rgba(242,30,95,0.22);
+    overflow: hidden;
+    transition: transform .18s cubic-bezier(.22,1,.36,1), border-color .18s ease;
+  }
+  .pin-card img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+  .pin-pointer {
+    width: 0; height: 0;
+    margin: -1px auto 0;
+    border-left: 4.5px solid transparent;
+    border-right: 4.5px solid transparent;
+    border-top: 5.5px solid #FFFFFF;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.55));
+  }
+  .pin-badge {
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--lime);
+    border: 1.5px solid #07070B;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.55);
+  }
+  .pin-city-tag {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translate(-50%, 4px);
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(7, 7, 11, 0.86);
+    border: 1px solid rgba(255,255,255,0.22);
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    line-height: 1.35;
+    font-weight: 700;
+    color: rgba(255,255,255,0.95);
+    text-shadow: none;
+    pointer-events: none;
+    animation: tagFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--pin-delay, 0ms) + 85ms) both;
+  }
+
+  .globe-topbar {
+    position: absolute;
+    top: 36px;
+    left: 16px;
+    right: 92px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .filter-pill {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 8px;
+    background: rgba(7, 7, 11, 0.78);
+    border: 1px solid rgba(255,255,255,0.26);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.52);
+    transition: border-color .16s ease;
+  }
+  .filter-pill:hover, .filter-pill.open { border-color: var(--lime); }
+  .avatar-stack { display: flex; align-items: center; }
+  .avatar-stack img {
+    width: 22px; height: 22px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1.5px solid rgba(7,7,11,0.95);
+    margin-left: -6px;
+    background: #0B0C14;
+  }
+  .avatar-stack img:first-child { margin-left: 0; }
+  .filter-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.12; }
+  .filter-title { font-family: var(--font-display-zh); font-size: 13px; letter-spacing: 0.02em; max-width: 96px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .filter-sub { font-size: 9px; font-family: var(--font-mono); color: var(--lime); }
+  .filter-sub b { color: rgba(255,255,255,0.72); font-weight: 600; }
+  .filter-caret { width: 12px; height: 12px; opacity: 0.78; transition: transform .2s ease; }
+  .filter-pill.open .filter-caret { transform: rotate(180deg); color: var(--lime); }
+
+  .filter-popover {
+    position: absolute;
+    top: 82px; left: 16px;
+    z-index: 48;
+    width: min(260px, calc(100% - 32px));
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(9,9,14,0.96);
+    border: 1px solid rgba(255,255,255,0.22);
+    box-shadow: 0 22px 54px rgba(0,0,0,0.82);
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .filter-popover.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .filter-popover.instant { transition: none !important; }
+  .filter-sec-label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; color: rgba(255,255,255,0.48); padding: 4px 8px 6px; }
+  .year-chips { display: flex; gap: 6px; padding: 0 6px 8px; flex-wrap: wrap; }
+  .year-chip {
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.88);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .year-chip.active { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+  .artist-opt {
+    width: 100%; border: none; background: transparent; color: #fff;
+    padding: 7px 8px; border-radius: 8px;
+    display: flex; align-items: center; gap: 9px;
+    cursor: pointer; text-align: left;
+  }
+  .artist-opt:hover { background: rgba(255,255,255,0.08); }
+  .artist-opt.active { background: rgba(226,255,62,0.16); color: var(--lime); }
+  .artist-opt img { width: 28px; height: 28px; border-radius: 5px; object-fit: cover; border: 1px solid rgba(255,255,255,0.22); flex-shrink: 0; }
+  .artist-opt-name { font-size: 12.5px; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .artist-opt-count { font-family: var(--font-mono); font-size: 10px; opacity: 0.72; }
+
+  .globe-caption {
+    position: absolute; left: 20px; right: 72px; bottom: 20px; z-index: 6; pointer-events: none;
+  }
+  .globe-caption .kicker { color: rgba(255,255,255,0.92); font-size: 9.5px; }
+  .globe-poster-title {
+    margin: 5px 0 0;
+    font-family: var(--font-display-zh);
+    font-size: 27px;
+    line-height: 1.02;
+    color: #FFFFFF;
+    text-shadow: 0 6px 24px rgba(0,0,0,0.68);
+  }
+  .globe-poster-meta {
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--lime);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.72);
+  }
+
+  .globe-bottom {
+    position: absolute; right: 16px; bottom: 20px; z-index: 40;
+    display: flex; align-items: flex-end; justify-content: flex-end; pointer-events: none;
+  }
+  .globe-zoom-col {
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(7,7,11,0.76);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+  }
+  .icon-glass-btn {
+    width: 34px; height: 32px;
+    border: none;
+    border-bottom: 1px solid rgba(255,255,255,0.14);
+    background: transparent;
+    color: rgba(255,255,255,0.92);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+    flex-shrink: 0;
+  }
+  .icon-glass-btn:last-child { border-bottom: none; }
+  .icon-glass-btn:hover { background: rgba(226,255,62,0.14); color: var(--lime); }
+  .icon-glass-btn svg { width: 14px; height: 14px; }
+
+  /* ==================== SLIDE 4: TRADING CARD ==================== */
+  .p4-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding-right: 78px; }
+  .p4-title {
+    margin: 6px 0 0;
+    font-family: var(--font-display-zh);
+    font-size: 32px;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 6px 22px rgba(0,0,0,0.48);
+  }
+  .card-arena {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 960px;
+    padding: 10px 0;
+  }
+  .trading-card {
+    position: relative;
+    width: 100%;
+    max-width: 292px;
+    border-radius: 18px;
+    background: rgba(8,8,12,0.92);
+    color: #fff;
+    padding: 11px;
+    border: 2px solid rgba(255,255,255,0.92);
+    box-shadow: 0 32px 72px rgba(0,0,0,0.58);
+    transform-style: preserve-3d;
+    transition: transform .18s ease-out;
+    overflow: hidden;
+  }
+  .trading-card::after {
+    content: "";
+    position: absolute;
+    inset: -32%;
+    pointer-events: none;
+    background: linear-gradient(125deg, transparent 36%, rgba(226,255,62,0.22) 48%, rgba(255,255,255,0.34) 52%, rgba(87,232,255,0.2) 58%, transparent 70%);
+    transform: translateX(var(--shimmer-x, -30%)) rotate(8deg);
+    transition: transform .25s ease-out;
+    mix-blend-mode: screen;
+  }
+  .tc-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .tc-rarity { font-family: var(--font-mono); font-size: 9px; font-weight: 800; color: var(--lime); letter-spacing: 0.12em; }
+  .tc-media {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 3.55;
+    border-radius: 11px;
+    overflow: hidden;
+    background: #0D0E14;
+  }
+  .tc-media img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+  .tc-media-badge {
+    position: absolute;
+    left: 8px; bottom: 8px;
+    font-family: var(--font-mono);
+    font-size: 9px; font-weight: 800;
+    padding: 3px 8px; border-radius: 4px;
+    background: rgba(6,6,10,0.82);
+    color: var(--lime);
+  }
+  .tc-body { padding: 10px 2px 2px; }
+  .tc-artist { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .tc-artist strong { font-family: var(--font-display-zh); font-size: 26px; line-height: 1; color: #fff; }
+  .tc-artist span { font-family: var(--font-mono); font-size: 9.5px; color: rgba(255,255,255,0.62); text-transform: uppercase; white-space: nowrap; }
+  .tc-tour { font-size: 11px; color: rgba(255,255,255,0.82); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tc-stats {
+    margin-top: 9px; padding-top: 8px;
+    border-top: 1px dashed rgba(255,255,255,0.28);
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 8px;
+    font-family: var(--font-mono);
+  }
+  .tc-stats > div { min-width: 0; }
+  .tc-stat-k { font-size: 8px; color: rgba(255,255,255,0.52); letter-spacing: 0.1em; }
+  .tc-stat-v { font-size: 10px; color: #fff; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tc-switcher { display: flex; justify-content: center; gap: 8px; margin-top: 4px; flex-wrap: nowrap; }
+  .tc-chip {
+    border: 1.5px solid rgba(255,255,255,0.72);
+    background: rgba(6,6,10,0.42);
+    color: #fff;
+    font-family: var(--font-display-zh);
+    font-size: 14px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-width: 0;
+    max-width: 124px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tc-chip.active { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+
+  /* ==================== SLIDE 5: EDITORIAL PRINT COLLAGE ==================== */
+  .p5-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.5px solid rgba(255,255,255,0.5); padding-bottom: 10px; padding-right: 78px; }
+  .p5-title { margin: 4px 0 0; font-family: var(--font-display-zh); font-size: 31px; line-height: 1; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,0.48); }
+  .p5-issue { font-family: var(--font-mono); font-size: 9.5px; color: var(--lime); text-align: right; letter-spacing: 0.1em; }
+  .wall-collage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    margin: 12px 0;
+    display: grid;
+    grid-template-columns: 1.06fr 0.94fr;
+    gap: 11px;
+    align-items: center;
+  }
+  .wall-col { display: flex; flex-direction: column; gap: 11px; height: 100%; }
+  .wall-item {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    padding: 0;
+    border: 2px solid rgba(255,255,255,0.88);
+    border-radius: 10px;
+    background: #0B0C12;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 18px 36px rgba(0,0,0,0.5);
+    transition: transform .18s ease, border-color .18s ease;
+  }
+  .wall-item.tilt-l { transform: rotate(-1.8deg); }
+  .wall-item.tilt-r { transform: rotate(1.6deg); }
+  .wall-item:hover { transform: rotate(0deg) scale(1.03); border-color: var(--lime); z-index: 6; }
+  .wall-item.tall { flex: 1.42; }
+  .wall-item img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+  .wall-proof-tag {
+    position: absolute; top: 7px; right: 7px;
+    font-family: var(--font-mono); font-size: 8px; font-weight: 800;
+    padding: 2px 6px; border-radius: 3px;
+    background: rgba(6,6,10,0.8); color: var(--lime);
+  }
+  .wall-cap {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 20px 8px 6px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.9));
+    text-align: left;
+  }
+  .wall-cap strong { display: block; font-family: var(--font-display-zh); font-size: 15px; color: #fff; line-height: 1.05; }
+  .wall-cap span { font-family: var(--font-mono); font-size: 8.5px; color: var(--lime); }
+
+  .p5-milestones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    border-top: 1.5px solid rgba(255,255,255,0.5);
+    padding-top: 10px;
+  }
+  .ms-cell-k { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.12em; color: var(--lime); }
+  .ms-cell-v { font-family: var(--font-display-zh); font-size: 20px; color: #fff; line-height: 1.1; margin-top: 2px; }
+  .ms-cell-sub { font-family: var(--font-mono); font-size: 9px; color: rgba(255,255,255,0.8); }
+
+  /* ==================== SLIDE 6: PERSONA & BOOK ==================== */
+  .p6-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 0 8px;
+  }
+  .p6-totem {
+    margin: 0 auto 14px;
+    width: 184px;
+    height: 184px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 18px 40px rgba(0,0,0,0.5));
+  }
+  .p6-totem svg { width: 180px; height: 180px; }
+  .p6-code {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--lime);
+  }
+  .p6-title-en {
+    margin-top: 6px;
+    text-align: center;
+    font-family: var(--font-display-en);
+    font-size: 15.5px;
+    letter-spacing: 0.04em;
+    color: rgba(255,255,255,0.92);
+    transform: skewX(-7deg);
+  }
+  .p6-title-zh {
+    margin: 6px 0 0;
+    text-align: center;
+    font-family: var(--font-display-zh);
+    font-size: clamp(38px, 10vw, 46px);
+    line-height: 1.04;
+    color: #FFFFFF;
+    text-shadow: 0 8px 30px rgba(0,0,0,0.48);
+  }
+  .p6-desc {
+    margin: 12px auto 0;
+    max-width: 94%;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.58;
+    color: rgba(255,255,255,0.92);
+    text-shadow: 0 2px 12px rgba(0,0,0,0.45);
+  }
+  .p6-traits {
+    margin-top: 14px;
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .p6-traits span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(226,255,62,0.55);
+    background: rgba(7,7,11,0.38);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--lime);
+    letter-spacing: 0.03em;
+  }
+  .p6-dna {
+    margin-top: 16px;
+    padding: 11px 0;
+    border-top: 1px solid rgba(255,255,255,0.34);
+    border-bottom: 1px solid rgba(255,255,255,0.34);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .p6-dna-k {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.68);
+  }
+  .p6-dna-v {
+    margin-top: 3px;
+    font-family: var(--font-display-zh);
+    font-size: 18px;
+    line-height: 1.05;
+    color: #FFFFFF;
+  }
+  .p6-dna-s {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    color: var(--lime);
+  }
+  .p6-book-row {
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1.5px solid rgba(255,255,255,0.5);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  .book-cover {
+    width: 64px;
+    height: 86px;
+    border-radius: 3px 8px 8px 3px;
+    background: linear-gradient(155deg, #E2FF3E 0%, #6EF7FF 100%);
+    color: #07070B;
+    padding: 7px 6px;
+    position: relative;
+    flex-shrink: 0;
+    box-shadow: -5px 0 0 #140D28, 0 14px 28px rgba(0,0,0,0.5);
+    transform: rotate(-5deg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .book-cover::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; width: 1.5px; background: rgba(7,7,11,0.28); }
+  .book-cover-mini { font-family: var(--font-mono); font-size: 6px; font-weight: 800; padding-left: 5px; }
+  .book-cover-name { font-family: var(--font-display-zh); font-size: 13px; line-height: 1.05; padding-left: 5px; }
+  .book-kicker { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--lime); }
+  .book-title { font-family: var(--font-display-zh); font-size: 24px; color: #fff; margin-top: 2px; line-height: 1.05; }
+  .book-sub { font-size: 11px; color: rgba(255,255,255,0.84); margin-top: 2px; }
+
+  /* ==================== SLIDE 7: FULL-BLEED SHARE POSTER ==================== */
+  .p7-poster {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .p7-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .p7-year {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: var(--s7-accent, #E2FF3E);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .p7-brand {
+    margin-top: 2px;
+    font-family: var(--font-display-en);
+    font-size: 38px;
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    color: #FFFFFF;
+    transform: skewX(-8deg);
+    transform-origin: left center;
+    text-shadow: 0 8px 26px rgba(0,0,0,0.48);
+  }
+  .p7-mini-globe-wrap {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    background: #020307;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.75), 0 12px 30px rgba(0,0,0,0.55);
+  }
+  #p7MiniGlobe { width: 100%; height: 100%; display: block; }
+
+  .p7-lineup-title {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    color: rgba(255,255,255,0.8);
+    border-bottom: 1.5px solid rgba(255,255,255,0.55);
+    padding-bottom: 5px;
+  }
+  .p7-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+    flex: 1;
+    min-height: 0;
+    justify-content: center;
+  }
+  .p7-row { display: flex; align-items: center; gap: 10px; }
+  .p7-rank {
+    font-family: var(--font-display-en);
+    font-size: 15px;
+    color: var(--s7-accent, #E2FF3E);
+    width: 24px;
+    transform: skewX(-6deg);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .p7-row img {
+    width: 36px; height: 36px;
+    border-radius: 5px;
+    object-fit: cover;
+    object-position: center 22%;
+    border: 1.5px solid rgba(255,255,255,0.78);
+    flex-shrink: 0;
+  }
+  .p7-row-copy { min-width: 0; flex: 1; }
+  .p7-row-artist {
+    font-family: var(--font-display-zh);
+    font-size: 19px;
+    line-height: 1.05;
+    color: #fff;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .p7-row-meta {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: rgba(255,255,255,0.82);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .p7-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 10px 0;
+    border-top: 1.5px solid rgba(255,255,255,0.55);
+    border-bottom: 1.5px solid rgba(255,255,255,0.55);
+  }
+  .p7-st-n {
+    font-family: var(--font-display-en);
+    font-size: 24px;
+    line-height: 1;
+    color: var(--s7-accent, #E2FF3E);
+    transform: skewX(-6deg);
+    text-shadow: 0 4px 14px rgba(0,0,0,0.5);
+  }
+  .p7-st-l {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: rgba(255,255,255,0.82);
+    margin-top: 3px;
+  }
+
+  .p7-sig {
+    margin-top: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .p7-persona-txt {
+    font-family: var(--font-display-zh);
+    font-size: 18px;
+    color: #fff;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.5);
+  }
+
+  .p7-controls {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .skin-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: rgba(7,7,11,0.58);
+    border: 1px solid rgba(255,255,255,0.22);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .skin-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+  .skin-btn:hover { transform: scale(1.1); }
+  .skin-btn.active {
+    border-color: #FFFFFF;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 2px rgba(7,7,11,0.65), 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .skin-dot { width: 100%; height: 100%; border-radius: 50%; display: block; }
+  .export-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 9px 18px;
+    background: var(--s7-accent, #E2FF3E);
+    color: #07070B;
+    font-family: var(--font-display-zh);
+    font-size: 16px;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.42);
+    transition: transform .16s ease;
+    flex-shrink: 0;
+  }
+  .export-btn:hover { transform: translateY(-1px) scale(1.02); }
+
+  /* ==================== MODALS / RECEIPT / LIGHTBOX ==================== */
+  .overlay {
+    position: absolute; inset: 0; z-index: 80;
+    background: rgba(2,3,7,0.76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+    opacity: 0; pointer-events: none; transition: opacity .22s ease;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .overlay.bottom { align-items: flex-end; padding: 0; }
+  .overlay.instant, .overlay.instant .sheet, .overlay.instant .receipt-paper { transition: none !important; }
+
+  .receipt-paper {
+    width: 100%; max-width: 320px; max-height: 82%; overflow-y: auto;
+    background: var(--paper); color: #141416; font-family: var(--font-mono);
+    padding: 20px 18px 18px; position: relative;
+    box-shadow: 0 28px 70px rgba(0,0,0,0.72); border-radius: 2px;
+    background-image: linear-gradient(135deg, #020307 50%, transparent 50%), linear-gradient(225deg, #020307 50%, transparent 50%);
+    background-position: top left, top left; background-size: 12px 12px; background-repeat: repeat-x;
+    transform: translateY(16px); transition: transform .24s cubic-bezier(.22,1,.36,1);
+  }
+  .overlay.open .receipt-paper { transform: translateY(0); }
+  .receipt-head { text-align: center; border-bottom: 1.5px dashed rgba(20,20,22,0.35); padding-bottom: 10px; margin-bottom: 10px; }
+  .receipt-head h3 { margin: 0; font-size: 16px; letter-spacing: 0.08em; }
+  .receipt-head p { margin: 3px 0 0; font-size: 9.5px; opacity: 0.7; }
+  .receipt-row { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; padding: 5px 0; border-bottom: 1px dotted rgba(20,20,22,0.16); }
+  .receipt-row-left { min-width: 0; flex: 1; }
+  .receipt-row-left strong { display: block; font-size: 11px; color: #0A0A0C; }
+  .receipt-row-left span { font-size: 9px; opacity: 0.68; }
+  .receipt-row-price { font-weight: 800; white-space: nowrap; }
+  .receipt-totals { margin-top: 10px; padding-top: 8px; border-top: 1.5px dashed rgba(20,20,22,0.35); font-size: 11px; display: flex; flex-direction: column; gap: 4px; }
+  .receipt-totals div { display: flex; justify-content: space-between; }
+  .receipt-totals .grand { font-size: 13px; font-weight: 900; padding-top: 4px; }
+  .receipt-barcode {
+    margin: 14px auto 8px; height: 36px; width: 82%;
+    background: repeating-linear-gradient(90deg, #141416 0 2px, transparent 2px 4px, #141416 4px 5px, transparent 5px 8px, #141416 8px 11px, transparent 11px 13px);
+  }
+  .receipt-foot { text-align: center; font-size: 9px; opacity: 0.65; }
+  .modal-close-x { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(20,20,22,0.12); color: #141416; font-size: 16px; cursor: pointer; }
+
+  .sheet {
+    width: 100%; max-height: 78%; overflow-y: auto;
+    border-radius: 26px 26px 0 0;
+    background: #0D0F16;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding: 12px 18px 24px; color: #fff;
+    transform: translateY(100%); transition: transform .24s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 -20px 60px rgba(0,0,0,0.72);
+  }
+  .overlay.open .sheet { transform: translateY(0); }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.28); margin: 0 auto 14px; }
+  .detail-hero { display: flex; gap: 13px; align-items: flex-start; }
+  .detail-hero img { width: 92px; height: 132px; border-radius: 12px; object-fit: cover; border: 1.5px solid rgba(255,255,255,0.28); flex-shrink: 0; cursor: zoom-in; }
+  .detail-copy { min-width: 0; flex: 1; }
+  .detail-badge { display: inline-block; font-family: var(--font-mono); font-size: 9.5px; font-weight: 800; color: var(--ink); background: var(--lime); padding: 3px 8px; border-radius: 99px; }
+  .detail-artist { margin-top: 6px; font-family: var(--font-display-zh); font-size: 26px; line-height: 1.05; }
+  .detail-tour { margin-top: 4px; font-size: 12px; color: rgba(255,255,255,0.82); line-height: 1.35; }
+  .detail-note { margin-top: 8px; font-size: 11px; color: #7DD3FC; line-height: 1.4; }
+  .detail-grid { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .detail-cell { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 9px 10px; }
+  .detail-cell.full { grid-column: span 2; }
+  .detail-cell-k { font-family: var(--font-mono); font-size: 8.5px; color: rgba(255,255,255,0.52); letter-spacing: 0.1em; }
+  .detail-cell-v { font-size: 12px; font-weight: 700; margin-top: 3px; word-break: break-word; }
+
+  .lightbox-img { max-width: 100%; max-height: 76%; border-radius: 14px; border: 1.5px solid rgba(255,255,255,0.28); box-shadow: 0 24px 64px rgba(0,0,0,0.8); object-fit: contain; }
+  .lightbox-cap { position: absolute; bottom: 24px; left: 20px; right: 20px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.9); }
+
+  .toast {
+    position: absolute; top: 52px; left: 50%; transform: translate(-50%, -10px);
+    z-index: 95; padding: 8px 14px; border-radius: 999px;
+    background: var(--lime); color: var(--ink); font-size: 11.5px; font-weight: 800;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 520px) {
+    .desktop-nav-btn { display: none; }
+    .stage { padding-bottom: 0; }
+    .phone-frame { width: 100vw; height: 100dvh; border-radius: 0; box-shadow: none; }
+    .slide-inner { padding: calc(env(safe-area-inset-top, 0px) + 46px) 22px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <button class="desktop-nav-btn" id="prevBtn" aria-label="上一页">‹</button>
+
+  <main class="phone-frame" id="phoneFrame">
+    <!-- Single Shared WebGL Spotify 2026 Thermal Topographic Contour Shader -->
+    <canvas id="thermalBg"></canvas>
+    <div class="poster-scrim"></div>
+
+    <!-- Top 7-segment Progress Bar -->
+    <nav class="progress-wrap" id="progressBar" aria-label="Story 进度"></nav>
+    <button class="global-save-btn" id="globalSaveBtn" type="button" title="保存本页为 9:16 高清图片" aria-label="保存本页为高清图片">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span>保存</span>
+    </button>
+
+    <div class="slides" id="slidesDeck">
+
+      <!-- Slide 1: Cover + Opening Show -->
+      <section class="slide slide-1 active" data-index="0">
+        <div class="slide-inner">
+          <div class="p1-brand anim d1">
+            <span class="kicker"><span class="kicker-mark"></span><span id="p1Kicker">LIVE ARCHIVE</span></span>
+          </div>
+          <div class="p1-hero">
+            <div class="p1-year tabular anim d1" id="p1Year">2025–2026</div>
+            <h1 class="p1-wordmark anim d2" id="p1Title">LIVE<br/>WRAPPED</h1>
+            <div class="p1-zh anim d3" id="p1Sub">你的线下演出现场年度档案</div>
+            <div class="p1-meta-line anim d3" id="p1MetaLine">—</div>
+          </div>
+          <div class="p1-opening anim d4" id="p1OpeningCard">
+            <img class="p1-open-thumb" id="p1OpenImg" alt="开篇第一场" />
+            <div class="p1-open-copy">
+              <div class="p1-open-k">OPENING SHOW · 开篇第一场</div>
+              <div class="p1-open-artist" id="p1OpenArtist">—</div>
+              <div class="p1-open-meta" id="p1OpenMeta">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 2: Raw Gig-Poster Stats + Receipt Easter Egg -->
+      <section class="slide slide-2" data-index="1">
+        <div class="slide-inner">
+          <div class="anim d1">
+            <span class="kicker"><span class="kicker-mark"></span>02 / LIVE STATS</span>
+            <h2 class="p2-title">这些奔赴，组成你的现场版图</h2>
+            <div class="p2-span" id="p2Span">—</div>
+          </div>
+
+          <div class="p2-block">
+            <div class="p2-mega-row anim d2">
+              <div class="p2-mega-num tabular" id="statShows" data-target="0">0</div>
+              <div class="p2-mega-label">
+                <strong>场演出现场</strong>
+                <span id="statCitiesVenues">—</span>
+              </div>
+            </div>
+            <div class="p2-row anim d3">
+              <div class="p2-row-k">
+                <strong>跨城奔赴里程</strong>
+                <span id="statDistSub">HAVERSINE ONE-WAY</span>
+              </div>
+              <div class="p2-row-v tabular"><span id="statDist" data-target="0">0</span><small style="font-size:.42em;margin-left:3px;">KM</small></div>
+            </div>
+            <div class="p2-row anim d4">
+              <div class="p2-row-k">
+                <strong>累计票面消费</strong>
+                <span>FACE VALUE TOTAL</span>
+              </div>
+              <div class="p2-row-v tabular" id="statSpend" data-target="0">¥0</div>
+            </div>
+          </div>
+
+          <div class="p2-foot anim d5">
+            <button class="receipt-btn" id="openReceiptBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>
+              观演小票
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 3: WebGL NASA Black Marble 3D Night Earth Globe -->
+      <section class="slide slide-3" data-index="2">
+        <div class="globe-stage" id="globeStage">
+          <canvas id="globeStarsBg"></canvas>
+          <canvas id="globeWebGL"></canvas>
+          <canvas id="globeOverlay"></canvas>
+          <div class="globe-pins-layer" id="globePinsLayer"></div>
+        </div>
+
+        <div class="globe-topbar">
+          <button class="filter-pill" id="filterPill" type="button">
+            <div class="avatar-stack" id="filterAvatars"></div>
+            <div class="filter-text">
+              <span class="filter-title" id="filterTitle">全部艺人</span>
+              <span class="filter-sub" id="filterSub">0 场 <b>· 0 城</b></span>
+            </div>
+            <svg class="filter-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="filter-popover" id="filterPopover"></div>
+
+        <div class="globe-caption">
+          <div class="kicker"><span class="kicker-mark"></span>03 / SOUNDWAVE GLOBE</div>
+          <h2 class="globe-poster-title">你的现场声浪星图</h2>
+          <div class="globe-poster-meta" id="p3MetaLine">—</div>
+        </div>
+
+        <div class="globe-bottom">
+          <div class="globe-zoom-col">
+            <button class="icon-glass-btn" id="globeZoomIn" type="button" aria-label="放大">+</button>
+            <button class="icon-glass-btn" id="globeZoomOut" type="button" aria-label="缩小">−</button>
+            <button class="icon-glass-btn" id="globeReset" type="button" aria-label="重置视角">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 4: Collectible Holographic Trading Card -->
+      <section class="slide slide-4" data-index="3">
+        <div class="slide-inner">
+          <div class="p4-head anim d1">
+            <div>
+              <span class="kicker"><span class="kicker-mark"></span>04 / TRADING CARD</span>
+              <h2 class="p4-title">年度高光收藏卡</h2>
+            </div>
+          </div>
+
+          <div class="card-arena anim d2">
+            <div class="trading-card" id="tradingCard">
+              <div class="tc-top-bar">
+                <span class="tc-rarity" id="tcRarity">★ REAL ART EDITION</span>
+              </div>
+              <div class="tc-media">
+                <img id="tcImg" alt="高光专场封面" />
+                <span class="tc-media-badge" id="tcBadge">—</span>
+              </div>
+              <div class="tc-body">
+                <div class="tc-artist">
+                  <strong id="tcArtist">—</strong>
+                  <span id="tcArtistEn">LIVE</span>
+                </div>
+                <div class="tc-tour" id="tcTour">—</div>
+                <div class="tc-stats">
+                  <div>
+                    <div class="tc-stat-k">CITY / VENUE</div>
+                    <div class="tc-stat-v" id="tcVenue">—</div>
+                  </div>
+                  <div>
+                    <div class="tc-stat-k">DATE &amp; SEAT</div>
+                    <div class="tc-stat-v" id="tcDateSeat">—</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tc-switcher anim d3" id="tcSwitcher"></div>
+        </div>
+      </section>
+
+      <!-- Slide 5: Editorial Print Collage -->
+      <section class="slide slide-5" data-index="4">
+        <div class="slide-inner">
+          <div class="p5-head anim d1">
+            <div>
+              <span class="kicker"><span class="kicker-mark"></span>05 / ARCHIVE WALL</span>
+              <h2 class="p5-title">票根与现场瞬间</h2>
+            </div>
+            <div class="p5-issue" id="p5Issue">—</div>
+          </div>
+          <div class="wall-collage anim d2" id="wallGrid"></div>
+          <div class="p5-milestones anim d3" id="p5Milestones"></div>
+        </div>
+      </section>
+
+      <!-- Slide 6: Persona + Your Year as a Book -->
+      <section class="slide slide-6" data-index="5">
+        <div class="slide-inner">
+          <span class="kicker anim d1"><span class="kicker-mark"></span>06 / SOUND STATUS &amp; PERSONA</span>
+          <div class="p6-hero">
+            <div class="p6-totem anim d2" id="p6Totem"></div>
+            <div class="p6-code anim d2" id="p6Code">—</div>
+            <div class="p6-title-en anim d3" id="p6TitleEn">—</div>
+            <h2 class="p6-title-zh anim d3" id="p6TitleZh">—</h2>
+            <p class="p6-desc anim d4" id="p6Desc">—</p>
+            <div class="p6-traits anim d4" id="p6Traits"></div>
+            <div class="p6-dna anim d4" id="p6Dna"></div>
+          </div>
+
+          <div class="p6-book-row anim d5">
+            <div class="book-cover">
+              <div class="book-cover-mini" id="p6BookYear">2026</div>
+              <div class="book-cover-name" id="p6BookSpine">—</div>
+            </div>
+            <div>
+              <div class="book-kicker">YOUR LIVE YEAR AS A BOOK</div>
+              <div class="book-title" id="p6BookTitle">—</div>
+              <div class="book-sub" id="p6BookSub">—</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Slide 7: Full-Bleed Shareable Poster + 4 Thermal Skins -->
+      <section class="slide slide-7" data-index="6">
+        <div class="slide-inner">
+          <div class="p7-poster anim d1">
+            <div>
+              <div class="p7-head">
+                <div>
+                  <div class="p7-year" id="p7Year">2025–2026</div>
+                  <div class="p7-brand">LIVE<br/>WRAPPED</div>
+                </div>
+                <div class="p7-mini-globe-wrap">
+                  <canvas id="p7MiniGlobe" width="240" height="240"></canvas>
+                </div>
+              </div>
+              <div class="p7-lineup-title">TOP ARTISTS · 年度现场艺人榜</div>
+            </div>
+
+            <div class="p7-list" id="p7List"></div>
+
+            <div>
+              <div class="p7-stats-bar" id="p7Stats"></div>
+              <div class="p7-sig">
+                <span class="p7-persona-txt" id="p7Persona">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p7-controls anim d2">
+            <div class="skin-row" id="skinRow" role="radiogroup" aria-label="切换海报皮肤"></div>
+            <button class="export-btn" id="exportPosterBtn" type="button">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              保存海报
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Thermal Receipt Modal -->
+    <div class="overlay" id="receiptOverlay">
+      <div class="receipt-paper">
+        <button class="modal-close-x" id="closeReceiptBtn" type="button" aria-label="关闭">×</button>
+        <div class="receipt-head">
+          <h3>LIVE RECEIPT</h3>
+          <p id="receiptSub">—</p>
+        </div>
+        <div id="receiptItems"></div>
+        <div class="receipt-totals" id="receiptTotals"></div>
+        <div class="receipt-barcode"></div>
+        <div class="receipt-foot" id="receiptFoot">THANK YOU FOR SHOWING UP LIVE</div>
+      </div>
+    </div>
+
+    <!-- Show Detail Sheet (shows full authentic ticket proof!) -->
+    <div class="overlay bottom" id="detailOverlay">
+      <div class="sheet">
+        <div class="sheet-handle"></div>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="overlay" id="lightboxOverlay" style="flex-direction:column;gap:12px;">
+      <img class="lightbox-img" id="lightboxImg" alt="真实票根凭证" />
+      <div class="lightbox-cap" id="lightboxCap"></div>
+    </div>
+
+    <div class="toast" id="toast">已保存</div>
+  </main>
+
+  <button class="desktop-nav-btn" id="nextBtn" aria-label="下一页">›</button>
+</div>
+
+<script>
+const EARTH_TEXTURE_URI = /*__EARTH_TEXTURE_URI__*/ "";
+const EARTH_TOPO_URI = /*__EARTH_TOPO_URI__*/ "";
+window.__LIVE_WRAPPED_DATA__ = /*__LIVE_WRAPPED_DATA__*/ {};
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  /* -----------------------------------------------------------
+   * 1. SKINS, PALETTES & DATA NORMALIZATION
+   * ----------------------------------------------------------- */
+  const THERMAL_PALETTES = [
+    {
+      id: "prism", name: "PRISM", accent: "#E2FF3E", dot: "linear-gradient(135deg,#1A2AFF,#F21E5F,#E2FF3E)",
+      stops: [[0.02,0.02,0.06], [0.10,0.16,1.0], [0.95,0.11,0.37], [1.0,0.40,0.10], [0.88,1.0,0.22]]
+    },
+    {
+      id: "coral", name: "CORAL", accent: "#FFF1A6", dot: "linear-gradient(135deg,#B81142,#FF3314,#FFEFA3)",
+      stops: [[0.06,0.02,0.04], [0.72,0.07,0.25], [1.0,0.20,0.08], [1.0,0.54,0.12], [1.0,0.94,0.66]]
+    },
+    {
+      id: "icelime", name: "ICE LIME", accent: "#D8FF3E", dot: "linear-gradient(135deg,#1E3CFF,#00D4FF,#D8FF3E)",
+      stops: [[0.02,0.04,0.12], [0.12,0.24,1.0], [0.0,0.82,1.0], [0.85,1.0,0.24], [0.96,1.0,0.72]]
+    },
+    {
+      id: "lavender", name: "LAVENDER", accent: "#E2FF3E", dot: "linear-gradient(135deg,#6E3BFF,#FF47B3,#FFB36B)",
+      stops: [[0.04,0.02,0.12], [0.43,0.23,1.0], [0.74,0.48,1.0], [1.0,0.28,0.70], [1.0,0.70,0.42]]
+    }
+  ];
+  const SLIDE_PALETTE_IDX = [0, 1, 0, 2, 0, 3, 0];
+
+  const RAW = window.__LIVE_WRAPPED_DATA__ || {};
+  const META = Object.assign({
+    title: "LIVE WRAPPED",
+    subtitle: "你的线下演出现场年度档案",
+    userName: "@livewrapped",
+    yearLabel: "",
+    homeCity: null,
+    currency: "¥"
+  }, RAW.meta || {});
+  const SHOWS = Array.isArray(RAW.shows) ? RAW.shows.slice() : [];
+  SHOWS.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = d => d * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function computeFallbackStats() {
+    const years = Array.from(new Set(SHOWS.map(s => Number((s.date || "").slice(0, 4))).filter(Boolean))).sort((a, b) => a - b);
+    const isMulti = years.length > 1;
+    const yearSpanLabel = years.length === 0 ? "2026" : isMulti ? `${years[0]}–${years[years.length - 1]}` : String(years[0]);
+    const cities = new Set(SHOWS.map(s => s.city).filter(Boolean));
+    const venues = new Set(SHOWS.map(s => s.venue).filter(Boolean));
+    let totalSpend = 0, totalDist = 0;
+    const hc = META.homeCity;
+    SHOWS.forEach((s, idx) => {
+      totalSpend += Number(s.price || 0);
+      if (hc && typeof hc.lat === "number" && typeof hc.lng === "number") {
+        const d = haversineKm(hc.lat, hc.lng, s.lat, s.lng);
+        if (typeof s.distanceFromHomeKm !== "number") s.distanceFromHomeKm = Math.round(d);
+        if (d > 40) totalDist += d;
+      } else if (idx > 0) {
+        const d = haversineKm(SHOWS[idx - 1].lat, SHOWS[idx - 1].lng, s.lat, s.lng);
+        totalDist += d;
+        if (typeof s.distanceFromHomeKm !== "number") s.distanceFromHomeKm = Math.round(d);
+      } else if (typeof s.distanceFromHomeKm !== "number") {
+        s.distanceFromHomeKm = 0;
+      }
+    });
+    let spanDays = 0;
+    if (SHOWS.length >= 2) {
+      const t1 = Date.parse(SHOWS[0].date), t2 = Date.parse(SHOWS[SHOWS.length - 1].date);
+      if (!Number.isNaN(t1) && !Number.isNaN(t2)) spanDays = Math.max(1, Math.round((t2 - t1) / 86400000));
+    }
+    return {
+      totalShows: SHOWS.length, totalCities: cities.size, totalVenues: venues.size,
+      totalDistanceKm: Math.round(totalDist), distanceMode: hc ? "from-home" : "sequential",
+      totalSpend: Math.round(totalSpend * 100) / 100, years, isMultiYear: isMulti, yearSpanLabel, spanDays
+    };
+  }
+
+  const COMPUTED = Object.assign(computeFallbackStats(), RAW.computed || {});
+  const YEAR_LABEL = META.yearLabel || COMPUTED.yearSpanLabel || "2026";
+  const CURRENCY = META.currency || "¥";
+  const HIGHLIGHTS = RAW.highlights || {};
+  const PERSONA = Object.assign({
+    code: "TYPE-04 // CROSS-CITY DRIFTER",
+    titleEn: "CROSS-CITY LIVE DRIFTER",
+    titleZh: "跨城奔赴现场漫游者",
+    description: "从灯火通明的 Livehouse 到跨越时区的深夜场馆，你把每一张票根都活成了真实的地球坐标。",
+    bookTitle: "声浪与登机牌",
+    bookSubtitle: "在散场后的晚风里收集每一座城的回响",
+    traits: ["跨城特种兵", "Livehouse 信徒", "星图收藏家"]
+  }, HIGHLIGHTS.persona || {});
+
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  /* -----------------------------------------------------------
+   * 2. WEBGL SPOTIFY 2026 THERMAL TOPOGRAPHIC CONTOUR SHADER
+   * ----------------------------------------------------------- */
+  function compileShader(gl, type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.warn("Shader compile error:", gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+
+  const THERMAL_VERT = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  const THERMAL_FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform vec2 uRes;
+    uniform float uTime;
+    uniform float uSeed;
+    uniform vec3 uC0;
+    uniform vec3 uC1;
+    uniform vec3 uC2;
+    uniform vec3 uC3;
+    uniform vec3 uC4;
+
+    vec3 permute(vec3 x) { return mod(((x * 34.0) + 1.0) * x, 289.0); }
+    float snoise(vec2 v) {
+      const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+      vec2 i = floor(v + dot(v, C.yy));
+      vec2 x0 = v - i + dot(i, C.xx);
+      vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+      vec4 x12 = x0.xyxy + C.xxzz;
+      x12.xy -= i1;
+      i = mod(i, 289.0);
+      vec3 p = permute(permute(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+      vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0);
+      m = m * m;
+      m = m * m;
+      vec3 x = 2.0 * fract(p * C.www) - 1.0;
+      vec3 h = abs(x) - 0.5;
+      vec3 ox = floor(x + 0.5);
+      vec3 a0 = x - ox;
+      m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+      vec3 g;
+      g.x = a0.x * x0.x + h.x * x0.y;
+      g.yz = a0.yz * x12.xz + h.yz * x12.yw;
+      return 130.0 * dot(m, g);
+    }
+
+    vec3 thermalRamp(float t) {
+      t = clamp(t, 0.0, 1.0);
+      if (t < 0.24) return mix(uC0, uC1, smoothstep(0.0, 0.24, t));
+      if (t < 0.50) return mix(uC1, uC2, smoothstep(0.24, 0.50, t));
+      if (t < 0.76) return mix(uC2, uC3, smoothstep(0.50, 0.76, t));
+      return mix(uC3, uC4, smoothstep(0.76, 1.0, t));
+    }
+
+    float hash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+
+    void main() {
+      vec2 aspect = vec2(uRes.x / max(uRes.y, 1.0), 1.0);
+      vec2 p = (vUv - vec2(0.5, 0.46)) * aspect * 1.15;
+      float t = uTime * 0.11;
+
+      // Monumental, calm orbital topography sweeps (Spotify Wrapped 2026 look)
+      vec2 q = vec2(
+        snoise(p * 0.44 + vec2(uSeed, t)),
+        snoise(p * 0.44 + vec2(4.2 - uSeed, -t * 0.8))
+      );
+      vec2 r = vec2(
+        snoise(p * 0.48 + q * 0.56 + vec2(1.7, 6.2 + t * 0.4)),
+        snoise(p * 0.48 + q * 0.56 + vec2(5.3, 2.1 - t * 0.4))
+      );
+      float elev = snoise(p * 0.52 + r * 0.44);
+      // Giant smooth orbital globe contours radiating across screen
+      float radial = length((vUv - vec2(0.76, 0.30)) * aspect);
+      float field = elev * 0.46 + radial * 1.38;
+
+      // Broad, high-impact thermal heat-map bands (not noisy ripples!)
+      float wave = 0.5 + 0.5 * sin(field * 6.28318 * 0.68 - uTime * 0.18);
+      float stepped = smoothstep(0.06, 0.94, wave);
+      vec3 col = thermalRamp(stepped);
+
+      // Subtle architectural topographic contour hairline
+      float iso = abs(fract(field * 4.2) - 0.5);
+      float line = 1.0 - smoothstep(0.0, 0.022, iso);
+      col += line * vec3(0.08, 0.09, 0.11);
+
+      // Fine analog film grain
+      float grain = (hash(gl_FragCoord.xy + fract(uTime) * 100.0) - 0.5) * 0.042;
+      col += grain;
+
+      gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+    }
+  `;
+
+  function createThermalRenderer(canvas) {
+    const gl = canvas.getContext("webgl", { antialias: true, preserveDrawingBuffer: true });
+    if (!gl) return null;
+    const vs = compileShader(gl, gl.VERTEX_SHADER, THERMAL_VERT);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, THERMAL_FRAG);
+    if (!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const locPos = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(locPos);
+    gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, "uRes");
+    const uTime = gl.getUniformLocation(prog, "uTime");
+    const uSeed = gl.getUniformLocation(prog, "uSeed");
+    const uC = [0,1,2,3,4].map(i => gl.getUniformLocation(prog, "uC" + i));
+
+    return {
+      render(w, h, stops, timeSec, seed) {
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w; canvas.height = h;
+        }
+        gl.viewport(0, 0, w, h);
+        gl.useProgram(prog);
+        gl.uniform2f(uRes, w, h);
+        gl.uniform1f(uTime, timeSec);
+        gl.uniform1f(uSeed, seed);
+        for (let i = 0; i < 5; i++) gl.uniform3fv(uC[i], stops[i]);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      },
+      dispose() {
+        const ext = gl.getExtension("WEBGL_lose_context");
+        if (ext) ext.loseContext();
+      }
+    };
+  }
+
+  const thermalCanvas = document.getElementById("thermalBg");
+  const thermalRenderer = createThermalRenderer(thermalCanvas);
+
+  let currentPalIdx = 0;
+  let activeSkinIdx = 0;
+  let targetSeed = 1.2;
+  let currentStops = THERMAL_PALETTES[0].stops.map(c => c.slice());
+
+  function resizeThermalBg() {
+    const rect = document.getElementById("phoneFrame").getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    return { w: Math.max(1, Math.round(rect.width * dpr)), h: Math.max(1, Math.round(rect.height * dpr)) };
+  }
+  let thermalSize = resizeThermalBg();
+
+  function drawThermalFallback(stops) {
+    const ctx = thermalCanvas.getContext("2d");
+    if (!ctx) return;
+    thermalCanvas.width = thermalSize.w; thermalCanvas.height = thermalSize.h;
+    const g = ctx.createLinearGradient(0, 0, thermalSize.w, thermalSize.h);
+    stops.forEach((c, i) => g.addColorStop(i / 4, `rgb(${Math.round(c[0]*255)},${Math.round(c[1]*255)},${Math.round(c[2]*255)})`));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, thermalSize.w, thermalSize.h);
+  }
+
+  function renderThermalOnce(palIdx, timeSec, seed) {
+    const stops = THERMAL_PALETTES[palIdx].stops;
+    currentStops = stops.map(c => c.slice());
+    if (thermalRenderer) thermalRenderer.render(thermalSize.w, thermalSize.h, currentStops, timeSec, seed);
+    else drawThermalFallback(currentStops);
+  }
+
+  /* -----------------------------------------------------------
+   * 3. SWISS-EDITORIAL FALLBACK POSTER GENERATOR (480×480 square, zero egg-yolks!)
+   * ----------------------------------------------------------- */
+  const SWISS_ACCENTS = ["#E2FF3E", "#57E8FF", "#FF2975", "#FF5A1A", "#B388FF"];
+  const CITY_MONO_MAP = {
+    "GUANGZHOU": "GZ", "HONG KONG": "HK", "SHENZHEN": "SZ", "SHANGHAI": "SH",
+    "BEIJING": "BJ", "TOKYO": "TY", "LOS ANGELES": "LA", "SEOUL": "SL",
+    "TAIPEI": "TP", "SINGAPORE": "SG", "LONDON": "LD", "NEW YORK": "NY",
+    "OSAKA": "OS", "BANGKOK": "BK", "CHENGDU": "CD", "HANGZHOU": "HZ",
+    "广州": "GZ", "香港": "HK", "深圳": "SZ", "上海": "SH", "北京": "BJ",
+    "东京": "TY", "洛杉矶": "LA", "首尔": "SL", "台北": "TP", "成都": "CD", "杭州": "HZ"
+  };
+
+  function getCityMonogram(show) {
+    const en = String(show.cityEn || "").trim().toUpperCase();
+    const zh = String(show.city || "").trim();
+    if (CITY_MONO_MAP[en]) return CITY_MONO_MAP[en];
+    if (CITY_MONO_MAP[zh]) return CITY_MONO_MAP[zh];
+    const parts = en.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).slice(0, 2);
+    if (en.length >= 2) return en.slice(0, 2);
+    return zh.slice(0, 2) || "LV";
+  }
+
+  function createThermalPosterCover(show, idx) {
+    const c = document.createElement("canvas");
+    c.width = 480; c.height = 480;
+    const ctx = c.getContext("2d");
+    const accent = SWISS_ACCENTS[idx % SWISS_ACCENTS.length];
+
+    // Deep matte obsidian base + soft corner ambient glow
+    ctx.fillStyle = "#090C14";
+    ctx.fillRect(0, 0, 480, 480);
+
+    const gx = idx % 2 === 0 ? 410 : 70;
+    const gy = idx % 3 === 0 ? 80 : 400;
+    const glow = ctx.createRadialGradient(gx, gy, 12, gx, gy, 320);
+    glow.addColorStop(0, accent + "38");
+    glow.addColorStop(0.55, accent + "12");
+    glow.addColorStop(1, "rgba(9,12,20,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 480, 480);
+
+    // Subtle Swiss hairline micro-grid (60px spacing)
+    ctx.strokeStyle = "rgba(255,255,255,0.065)";
+    ctx.lineWidth = 1;
+    for (let i = 60; i < 480; i += 60) {
+      ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 480); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(480, i); ctx.stroke();
+    }
+
+    // 5 subtle horizontal soundwave equalizer accent bars echoing the globe identity
+    const barWidths = [84, 152, 208, 126, 68];
+    barWidths.forEach((bw, bIdx) => {
+      const by = 374 + bIdx * 11;
+      ctx.fillStyle = bIdx === 2 ? accent : "rgba(255,255,255,0.18)";
+      ctx.fillRect(240 - bw / 2, by, bw, 3.5);
+    });
+
+    // Safe-zone centered typography (well inside 88..392px so zero edge-clipping!)
+    const dateShort = String(show.date || "2026").slice(0, 7).replace("-", ".");
+    const cityLabel = String(show.cityEn || show.city || "LIVE").toUpperCase().slice(0, 12);
+    const mono = getCityMonogram(show);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Top small accent bar + date
+    ctx.fillStyle = accent;
+    ctx.fillRect(216, 102, 48, 5);
+    ctx.fillStyle = "rgba(255,255,255,0.68)";
+    ctx.font = '700 22px "SF Mono", Menlo, monospace';
+    ctx.fillText(dateShort, 240, 134);
+
+    // Oversized bold city monogram
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '900 132px "Archivo Black", "Helvetica Neue", sans-serif';
+    ctx.fillText(mono, 240, 244);
+
+    // Accent mono city label
+    ctx.fillStyle = accent;
+    ctx.font = '800 23px "SF Mono", Menlo, monospace';
+    ctx.fillText(cityLabel, 240, 330);
+
+    return c.toDataURL("image/jpeg", 0.90);
+  }
+
+  const COVER_ELS = new Map();
+  function prepareShowMedia() {
+    SHOWS.forEach((s, i) => {
+      const rawCover = s.coverImage && s.coverImage.startsWith("data:") ? s.coverImage : "";
+      const rawTicket = s.ticketImage && s.ticketImage.startsWith("data:") ? s.ticketImage : (s.image && s.image.startsWith("data:") ? s.image : "");
+      s._coverImg = rawCover || createThermalPosterCover(s, i);
+      s._ticketImg = rawTicket || s._coverImg;
+      s._isRealCover = Boolean(rawCover);
+      s._isRealTicket = Boolean(rawTicket);
+      const im = new Image();
+      im.src = s._coverImg;
+      COVER_ELS.set(s.id, im);
+    });
+  }
+  prepareShowMedia();
+
+  /* -----------------------------------------------------------
+   * 4. WEBGL ABSTRACTED STRAIGHT-LINE SOUNDWAVE 3D GLOBE ENGINE
+   *    (Variant 1 DEFAULT: Abstracted Straight-Line Soundwave · Variant 0: COBE × Spotify Liquid)
+   * ----------------------------------------------------------- */
+  function buildAbstractHeightCanvas(earthImgEl, topoImgEl) {
+    const W = 1024, H = 512;
+
+    const eC = document.createElement("canvas");
+    eC.width = W; eC.height = H;
+    const ectx = eC.getContext("2d");
+    ectx.drawImage(earthImgEl, 0, 0, W, H);
+    const eData = ectx.getImageData(0, 0, W, H).data;
+
+    const tC = document.createElement("canvas");
+    tC.width = W; tC.height = H;
+    const tctx = tC.getContext("2d");
+    tctx.drawImage(topoImgEl, 0, 0, W, H);
+    const tData = tctx.getImageData(0, 0, W, H).data;
+
+    const ss = (a, b, x) => {
+      const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+
+    // Pure ocean-zero mask strictly from earth-topology.jpg + earth-night.jpg red channel (er)
+    const rawMask = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) {
+      const idx = i * 4;
+      const tp = tData[idx];
+      const er = eData[idx];
+      rawMask[i] = Math.max(ss(2.5, 9.5, tp), ss(20.0, 46.0, er));
+    }
+
+    // Light 1px isotropic 3x3 max-dilation helper (wrap-around X, clamped Y)
+    const dilateOnce = src => {
+      const out = new Float32Array(W * H);
+      for (let y = 0; y < H; y++) {
+        const ym = y > 0 ? y - 1 : 0;
+        const yp = y < H - 1 ? y + 1 : H - 1;
+        for (let x = 0; x < W; x++) {
+          const xm = x > 0 ? x - 1 : W - 1;
+          const xp = x < W - 1 ? x + 1 : 0;
+          let mx = src[y * W + x];
+          if (mx < 0.999) {
+            let v;
+            v = src[ym * W + xm]; if (v > mx) mx = v;
+            v = src[ym * W + x ]; if (v > mx) mx = v;
+            v = src[ym * W + xp]; if (v > mx) mx = v;
+            v = src[y  * W + xm]; if (v > mx) mx = v;
+            v = src[y  * W + xp]; if (v > mx) mx = v;
+            v = src[yp * W + xm]; if (v > mx) mx = v;
+            v = src[yp * W + x ]; if (v > mx) mx = v;
+            v = src[yp * W + xp]; if (v > mx) mx = v;
+          }
+          out[y * W + x] = mx;
+        }
+      }
+      return out;
+    };
+    const dil1 = dilateOnce(rawMask);
+    const dil2 = dilateOnce(dil1);
+
+    const toCanvas = arr => {
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      const im = ctx.createImageData(W, H);
+      const dd = im.data;
+      for (let i = 0; i < W * H; i++) {
+        const b = Math.round(arr[i] * 255);
+        const idx = i * 4;
+        dd[idx] = b; dd[idx + 1] = b; dd[idx + 2] = b; dd[idx + 3] = 255;
+      }
+      ctx.putImageData(im, 0, 0);
+      return cv;
+    };
+
+    const dil1Canvas = toCanvas(dil1);
+    const dil2Canvas = toCanvas(dil2);
+
+    const PAD = 48;
+    const blurPass = (src, px) => {
+      const tmp = document.createElement("canvas");
+      tmp.width = W + PAD * 2; tmp.height = H;
+      const tx = tmp.getContext("2d");
+      tx.fillStyle = "#000";
+      tx.fillRect(0, 0, tmp.width, tmp.height);
+      tx.filter = `blur(${px}px)`;
+      tx.drawImage(src, W - PAD, 0, PAD, H, 0, 0, PAD, H);
+      tx.drawImage(src, 0, 0, W, H, PAD, 0, W, H);
+      tx.drawImage(src, 0, 0, PAD, H, W + PAD, 0, PAD, H);
+      tx.filter = "none";
+
+      const cropped = document.createElement("canvas");
+      cropped.width = W; cropped.height = H;
+      cropped.getContext("2d").drawImage(tmp, PAD, 0, W, H, 0, 0, W, H);
+      return cropped;
+    };
+
+    // R = mAbstract (smoothed graphic continent silhouettes for straight-line soundwave bars)
+    let absC = blurPass(dil2Canvas, 3.0);
+    const actx = absC.getContext("2d");
+    const aImg = actx.getImageData(0, 0, W, H);
+    const ad = aImg.data;
+    for (let i = 0; i < W * H; i++) {
+      const idx = i * 4;
+      const b = Math.round(ss(0.22, 0.56, ad[idx] / 255) * 255);
+      ad[idx] = b; ad[idx + 1] = b; ad[idx + 2] = b; ad[idx + 3] = 255;
+    }
+    actx.putImageData(aImg, 0, 0);
+    absC = blurPass(absC, 1.1);
+
+    // G = mSharp (COBE-sharp silhouette for Liquid toggle mode, slightly plumped)
+    const sharpC = blurPass(dil1Canvas, 1.0);
+
+    const absData = absC.getContext("2d").getImageData(0, 0, W, H).data;
+    const sharpData = sharpC.getContext("2d").getImageData(0, 0, W, H).data;
+
+    const finalC = document.createElement("canvas");
+    finalC.width = W; finalC.height = H;
+    const fctx = finalC.getContext("2d");
+    const fImg = fctx.createImageData(W, H);
+    const fd = fImg.data;
+    for (let i = 0; i < W * H; i++) {
+      const idx = i * 4;
+      fd[idx]     = absData[idx];   // R = mAbstract
+      fd[idx + 1] = sharpData[idx]; // G = mSharp
+      fd[idx + 2] = 0;
+      fd[idx + 3] = 255;
+    }
+    fctx.putImageData(fImg, 0, 0);
+    return finalC;
+  }
+
+  function buildHotspotVectors(showsList) {
+    const vecs = [];
+    const minCos = Math.cos(3.0 * Math.PI / 180);
+    for (let i = 0; i < showsList.length; i++) {
+      const s = showsList[i];
+      if (typeof s.lat !== "number" || typeof s.lng !== "number") continue;
+      const p = s.lat * Math.PI / 180, l = s.lng * Math.PI / 180;
+      const v = [Math.cos(p) * Math.cos(l), Math.sin(p), Math.cos(p) * Math.sin(l)];
+      let dup = false;
+      for (let j = 0; j < vecs.length; j++) {
+        const u = vecs[j];
+        if (u[0] * v[0] + u[1] * v[1] + u[2] * v[2] > minCos) { dup = true; break; }
+      }
+      if (!dup) {
+        vecs.push(v);
+        if (vecs.length >= 12) break;
+      }
+    }
+    const flat = new Float32Array(36);
+    for (let i = 0; i < vecs.length; i++) {
+      flat[i * 3] = vecs[i][0];
+      flat[i * 3 + 1] = vecs[i][1];
+      flat[i * 3 + 2] = vecs[i][2];
+    }
+    return { flat, count: vecs.length };
+  }
+
+  const GLOBE_VERT = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  const GLOBE_FRAG = `
+    #extension GL_OES_standard_derivatives : enable
+    precision highp float;
+    varying vec2 vUv;
+    uniform vec2 uRes;
+    uniform vec2 uCenter;
+    uniform float uRadius;
+    uniform float uViewLng;
+    uniform float uViewLat;
+    uniform int uVariant; // 1 = Straight-line soundwave (DEFAULT), 0 = COBE x Spotify Liquid
+    uniform sampler2D uHeightTex;
+    uniform float uHasHeight;
+    uniform vec3 uHots[12];
+    uniform int uHotCount;
+    uniform float uTime;
+    const float PI = 3.14159265359;
+
+    float hash2(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+
+    // Monumental Spotify 2026 liquid ramp (used in Liquid toggle mode)
+    vec3 spotifyLiquidRamp(float t) {
+      t = clamp(t, 0.0, 1.0);
+      vec3 c0 = vec3(0.106, 0.231, 1.000); // #1B3BFF electric cobalt
+      vec3 c1 = vec3(0.416, 0.173, 0.961); // #6A2CF5 vivid violet
+      vec3 c2 = vec3(0.961, 0.106, 0.420); // #F51B6B hot magenta
+      vec3 c3 = vec3(1.000, 0.353, 0.102); // #FF5A1A solar tangerine
+      vec3 c4 = vec3(0.886, 1.000, 0.243); // #E2FF3E acid lime
+      if (t < 0.25) return mix(c0, c1, smoothstep(0.00, 0.25, t));
+      if (t < 0.52) return mix(c1, c2, smoothstep(0.25, 0.52, t));
+      if (t < 0.78) return mix(c2, c3, smoothstep(0.52, 0.78, t));
+      return mix(c3, c4, smoothstep(0.78, 1.00, t));
+    }
+
+    // Thermal prism dusk palette for quiet continents (aligned with Spotify 2026 PRISM)
+    vec3 waveCoolRamp(float t) {
+      t = clamp(t, 0.0, 1.0);
+      vec3 c0 = vec3(0.141, 0.259, 1.000); // #2442FF electric cobalt
+      vec3 c1 = vec3(0.478, 0.212, 1.000); // #7A36FF vivid violet
+      vec3 c2 = vec3(0.910, 0.145, 0.455); // #E82574 hot magenta
+      if (t < 0.52) return mix(c0, c1, smoothstep(0.0, 0.52, t));
+      return mix(c1, c2, smoothstep(0.52, 1.0, t));
+    }
+
+    // Hot thermal surge palette at concert cities
+    vec3 waveHotRamp(float t) {
+      t = clamp(t, 0.0, 1.0);
+      vec3 c0 = vec3(1.000, 0.141, 0.455); // #FF2474 hot magenta
+      vec3 c1 = vec3(1.000, 0.365, 0.122); // #FF5D1F solar tangerine
+      vec3 c2 = vec3(0.886, 1.000, 0.243); // #E2FF3E acid lime
+      if (t < 0.48) return mix(c0, c1, smoothstep(0.0, 0.48, t));
+      return mix(c1, c2, smoothstep(0.48, 1.0, t));
+    }
+
+    void main() {
+      vec2 frag = vec2(vUv.x * uRes.x, (1.0 - vUv.y) * uRes.y);
+      float dx = (frag.x - uCenter.x) / uRadius;
+      float dy = (uCenter.y - frag.y) / uRadius;
+      float r2 = dx * dx + dy * dy;
+      float dist = sqrt(r2);
+      float aa = 1.8 / max(uRadius, 1.0);
+
+      // Thermal PRISM Fresnel rim (electric cobalt <-> hot magenta with acid-lime crest)
+      float ang = atan(dy, dx);
+      vec3 rimHue = mix(
+        vec3(0.24, 0.40, 1.00),
+        vec3(0.96, 0.18, 0.48),
+        0.5 + 0.5 * sin(ang * 2.0 + 0.6 + uTime * 0.55)
+      );
+      rimHue = mix(rimHue, vec3(0.886, 1.000, 0.243), pow(0.5 + 0.5 * cos(ang - 0.8 - uTime * 0.4), 6.0) * 0.32);
+
+      if (dist > 1.0 + aa) {
+        float halo = exp(-(dist - 1.0) * 18.0) * 0.38;
+        float inner = exp(-(dist - 1.0) * 52.0) * 0.22;
+        gl_FragColor = vec4(rimHue * (halo + inner), clamp(halo + inner, 0.0, 1.0));
+        return;
+      }
+
+      float sphereAlpha = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, dist);
+      float z = sqrt(max(0.0, 1.0 - min(r2, 1.0)));
+
+      if (uHasHeight < 0.5) {
+        vec3 fallback = mix(vec3(0.020, 0.027, 0.059), rimHue * 0.40, pow(1.0 - z, 2.4));
+        float outerH = exp(-max(0.0, dist - 1.0) * 18.0) * 0.38;
+        gl_FragColor = vec4(mix(rimHue * outerH, fallback, sphereAlpha), max(sphereAlpha, outerH));
+        return;
+      }
+
+      float phi0 = uViewLat;
+      float lam0 = uViewLng;
+      float sinLat = clamp(z * sin(phi0) + dy * cos(phi0), -1.0, 1.0);
+      float lat = asin(sinLat);
+      float lng = lam0 + atan(dx, z * cos(phi0) - dy * sin(phi0));
+      vec3 p = vec3(cos(lat) * cos(lng), sin(lat), cos(lat) * sin(lng));
+
+      float tu = fract((lng / (2.0 * PI)) + 0.5);
+      float tv = clamp(0.5 - (lat / PI), 0.002, 0.998);
+
+      // Clean dark obsidian-indigo glass sphere base (ZERO ocean clutter!)
+      float glassShade = clamp(-dx * 0.25 + dy * 0.22 + z * 0.85, 0.0, 1.0);
+      vec3 oceanCol = mix(vec3(0.020, 0.027, 0.059), vec3(0.043, 0.063, 0.133), glassShade * 0.72);
+      vec2 specPos = vec2(dx + 0.34, dy - 0.36);
+      float glassSpec = exp(-dot(specPos, specPos) * 4.2) * 0.085;
+      oceanCol += vec3(0.76, 0.88, 1.00) * glassSpec;
+
+      // Dynamic geodesic concert heat + nearest-city distance for outward acoustic ripples
+      float maxH = 0.0;
+      float sumH = 0.0;
+      float minD = 3.14159;
+      for (int i = 0; i < 12; i++) {
+        if (i >= uHotCount) break;
+        float d = acos(clamp(dot(p, uHots[i]), -1.0, 1.0));
+        minD = min(minD, d);
+        float h = exp(-pow(d / 0.16, 1.8));
+        maxH = max(maxH, h);
+        sumH += h;
+      }
+      float heat = clamp(maxH + 0.16 * max(0.0, sumH - maxH), 0.0, 1.0);
+
+      vec3 col = oceanCol;
+
+      if (uVariant == 1) {
+        // ===== DEFAULT: ABSTRACTED PURE STRAIGHT-LINE SOUNDWAVE GLOBE WITH BOLD LIQUID MOTION =====
+        float N_BANDS = 48.0;
+        float latScaled = (lat / PI + 0.5) * N_BANDS;
+        float rowIdx = floor(latScaled);
+        float rowFrac = fract(latScaled) - 0.5;
+        float rowLat = ((rowIdx + 0.5) / N_BANDS - 0.5) * PI;
+        float tvRow = clamp(0.5 - (rowLat / PI), 0.002, 0.998);
+
+        float mRow = texture2D(uHeightTex, vec2(tu, tvRow)).r;
+        float fwX = max(fwidth(mRow), 0.020);
+        float barHoriz = smoothstep(0.42 - fwX * 1.1, 0.42 + fwX * 1.1, mRow);
+
+        // 2-wave smooth crossing liquid field + outward concert soundwave ripples
+        float wA = sin(lng * 2.5 - uTime * 1.85 + rowLat * 2.6);
+        float wB = cos(lng * 1.7 + rowLat * 3.2 - uTime * 1.30);
+        float fluidWave = 0.5 + 0.5 * sin(wA * 1.35 + wB * 1.10 - uTime * 0.95);
+        float rippleWave = 0.5 + 0.5 * sin(minD * 38.0 - uTime * 4.2);
+        float concertRipple = rippleWave * smoothstep(0.06, 0.45, heat);
+
+        // Visibly breathing liquid bar thickness (always preserves crisp dark gaps between rows!)
+        float heatMix = smoothstep(0.08, 0.78, heat);
+        float halfH = clamp(0.09 + fluidWave * 0.145 + heatMix * 0.10 + concertRipple * 0.06, 0.08, 0.37);
+        float fwY = max(fwidth(latScaled), 0.025);
+        float barVert = 1.0 - smoothstep(halfH - fwY * 1.05, halfH + fwY * 1.05, abs(rowFrac));
+        float polarFade = smoothstep(0.14, 0.34, cos(rowLat));
+        float barMask = barHoriz * barVert * polarFade;
+
+        // Flowing silky thermal currents pouring smoothly across the straight lines
+        float colorFlow = clamp(0.5 + 0.5 * sin(lng * 1.9 + rowLat * 2.5 - uTime * 1.35 + wA * 0.85), 0.0, 1.0);
+        vec3 coolCol = waveCoolRamp(colorFlow);
+        coolCol += vec3(0.95, 0.28, 0.58) * pow(fluidWave, 3.0) * 0.26;
+        vec3 hotCol = waveHotRamp(clamp((heat - 0.08) / 0.84 + concertRipple * 0.22, 0.0, 1.0));
+        vec3 barCol = mix(coolCol, hotCol, heatMix);
+        barCol += vec3(0.96, 1.00, 0.72) * (pow(heat, 2.0) * 0.28 + concertRipple * 0.22);
+
+        col = mix(oceanCol, barCol, barMask);
+      } else {
+        // ===== TOGGLE: COBE CRISP CONTINENTS × EXPRESSIVE 60FPS SPOTIFY LIQUID =====
+        float m = texture2D(uHeightTex, vec2(tu, tv)).g;
+        float mFw = max(fwidth(m), 0.015);
+        float land = smoothstep(0.44 - mFw * 1.1, 0.44 + mFw * 1.1, m);
+        float coastRim = exp(-pow((m - 0.44) / 0.09, 2.0));
+
+        float tFlow = uTime * 1.15;
+        vec3 sp = p * 1.35;
+        float w1 = sin(sp.x * 2.1 + sp.y * 1.4 + tFlow + cos(sp.z * 1.7 - tFlow * 0.7) * 1.35);
+        float w2 = cos(sp.y * 2.3 - sp.z * 1.5 - tFlow * 0.85 + sin(sp.x * 1.6 + tFlow * 0.6) * 1.25);
+        float w3 = sin((sp.x + sp.z) * 1.45 - sp.y * 1.1 + w1 * 0.75 + w2 * 0.55 + tFlow * 0.5);
+        float field = 0.5 + 0.5 * sin(w3 * 1.65 + w1 * 0.65);
+
+        float liquidVal = clamp(0.12 + field * 0.68 + heat * 0.30 + sin(minD * 28.0 - uTime * 3.4) * 0.08 * heat, 0.0, 1.0);
+        vec3 liquidCol = spotifyLiquidRamp(liquidVal);
+
+        float cPhase = field * 4.5 + heat * 1.2 - uTime * 0.55;
+        float cFw = max(fwidth(cPhase), 0.018);
+        float silkLine = 1.0 - smoothstep(0.0, cFw * 1.4, abs(fract(cPhase - 0.5) - 0.5));
+        float sheenCrest = pow(0.5 + 0.5 * sin(w3 * 2.0 - uTime * 1.8), 4.0) * 0.16;
+        liquidCol = mix(liquidCol, vec3(1.0, 0.98, 0.94), silkLine * 0.32);
+        liquidCol += vec3(0.90, 0.96, 1.00) * (glassSpec * 0.65 + sheenCrest);
+        liquidCol += vec3(1.00, 0.95, 0.52) * pow(heat, 2.2) * 0.22;
+
+        col = mix(oceanCol, liquidCol, land);
+        vec3 rimTrace = mix(vec3(0.45, 0.82, 1.00), vec3(1.00, 0.68, 0.42), smoothstep(0.25, 0.75, heat));
+        col += coastRim * rimTrace * 0.24;
+      }
+
+      // Subtle spherical shading + sleek iridescent glass rim
+      float shade = 0.80 + 0.20 * clamp(-dx * 0.22 + dy * 0.18 + z * 0.86, 0.0, 1.0);
+      col *= shade;
+
+      float fres = pow(1.0 - z, 3.0);
+      float rimTight = pow(1.0 - z, 7.0);
+      col = mix(col, rimHue, fres * 0.42);
+      col += rimHue * rimTight * 0.48;
+      col += vec3(0.92, 0.97, 1.00) * pow(1.0 - z, 12.0) * 0.28;
+
+      float grain = (hash2(frag * 0.75) - 0.5) * 0.015;
+      col = clamp(col + grain, 0.0, 1.0);
+
+      float outerHalo = exp(-max(0.0, dist - 1.0) * 18.0) * 0.38;
+      gl_FragColor = vec4(mix(rimHue * outerHalo, col, sphereAlpha), max(sphereAlpha, outerHalo));
+    }
+  `;
+
+  function createEarthGlobeRenderer(canvas) {
+    const gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true });
+    if (!gl) return null;
+    // Must enable OES_standard_derivatives BEFORE compiling GLOBE_FRAG using fwidth()
+    gl.getExtension("OES_standard_derivatives");
+
+    const vs = compileShader(gl, gl.VERTEX_SHADER, GLOBE_VERT);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, GLOBE_FRAG);
+    if (!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+    const locPos = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(locPos);
+    gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+    const texHeight = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, texHeight);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0,0,0,255]));
+
+    const uRes = gl.getUniformLocation(prog, "uRes");
+    const uCenter = gl.getUniformLocation(prog, "uCenter");
+    const uRadius = gl.getUniformLocation(prog, "uRadius");
+    const uViewLng = gl.getUniformLocation(prog, "uViewLng");
+    const uViewLat = gl.getUniformLocation(prog, "uViewLat");
+    const uVariant = gl.getUniformLocation(prog, "uVariant");
+    const uHasHeight = gl.getUniformLocation(prog, "uHasHeight");
+    const uHeightTex = gl.getUniformLocation(prog, "uHeightTex");
+    const uHots = gl.getUniformLocation(prog, "uHots");
+    const uHotCount = gl.getUniformLocation(prog, "uHotCount");
+    const uTime = gl.getUniformLocation(prog, "uTime");
+
+    let hasHeight = false;
+    function uploadHeight(heightCanvas) {
+      if (!heightCanvas) return;
+      gl.bindTexture(gl.TEXTURE_2D, texHeight);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, heightCanvas);
+      hasHeight = true;
+    }
+
+    return {
+      uploadHeight,
+      isReady: () => hasHeight,
+      render(w, h, cx, cy, R, viewLngDeg, viewLatDeg, variant, hotData, timeSec) {
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w; canvas.height = h;
+        }
+        gl.viewport(0, 0, w, h);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(prog);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, texHeight);
+        gl.uniform1i(uHeightTex, 0);
+        gl.uniform2f(uRes, w, h);
+        gl.uniform2f(uCenter, cx, cy);
+        gl.uniform1f(uRadius, R);
+        gl.uniform1f(uViewLng, viewLngDeg * Math.PI / 180);
+        gl.uniform1f(uViewLat, viewLatDeg * Math.PI / 180);
+        gl.uniform1i(uVariant, variant ? 1 : 0);
+        gl.uniform1f(uHasHeight, hasHeight ? 1.0 : 0.0);
+        gl.uniform1f(uTime, timeSec || 0.0);
+        if (hotData) {
+          gl.uniform3fv(uHots, hotData.flat);
+          gl.uniform1i(uHotCount, hotData.count);
+        } else {
+          gl.uniform1i(uHotCount, 0);
+        }
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      },
+      dispose() {
+        const ext = gl.getExtension("WEBGL_lose_context");
+        if (ext) ext.loseContext();
+      }
+    };
+  }
+
+  // Load night lights + topology relief textures and build seam-free abstract heightfield once
+  const earthImg = new Image();
+  const topoImg = new Image();
+  let earthImgLoaded = false, topoImgLoaded = false;
+  let abstractHeightCanvas = null;
+  const globeWebGLCanvas = document.getElementById("globeWebGL");
+  const globeRenderer = createEarthGlobeRenderer(globeWebGLCanvas);
+
+  // Offscreen shared WebGL globe renderer for Page 7 mini orb
+  const offGlobeCanvas = document.createElement("canvas");
+  offGlobeCanvas.width = 240; offGlobeCanvas.height = 240;
+  const offGlobeRenderer = createEarthGlobeRenderer(offGlobeCanvas);
+
+  function tryBuildHeightfield() {
+    if (!earthImgLoaded || !topoImgLoaded || abstractHeightCanvas) return;
+    abstractHeightCanvas = buildAbstractHeightCanvas(earthImg, topoImg);
+    if (globeRenderer) globeRenderer.uploadHeight(abstractHeightCanvas);
+    if (offGlobeRenderer) offGlobeRenderer.uploadHeight(abstractHeightCanvas);
+    renderMiniGlobe();
+    if (currentSlide === 2) drawGlobeFrame(1.4);
+  }
+  earthImg.onload = () => { earthImgLoaded = true; tryBuildHeightfield(); };
+  topoImg.onload = () => { topoImgLoaded = true; tryBuildHeightfield(); };
+  if (EARTH_TEXTURE_URI) earthImg.src = EARTH_TEXTURE_URI;
+  if (EARTH_TOPO_URI) topoImg.src = EARTH_TOPO_URI;
+
+  /* -----------------------------------------------------------
+   * 5. GLOBE STARS, ARCS, BEACONS, CLUSTERS & GESTURES
+   * ----------------------------------------------------------- */
+  const globeStarsCanvas = document.getElementById("globeStarsBg");
+  const globeStarsCtx = globeStarsCanvas.getContext("2d");
+  const globeOverlayCanvas = document.getElementById("globeOverlay");
+  const globeOverlayCtx = globeOverlayCanvas.getContext("2d");
+  const globeStage = document.getElementById("globeStage");
+  const pinsLayer = document.getElementById("globePinsLayer");
+
+  function deg2rad(d) { return d * Math.PI / 180; }
+  function project3D(lng, lat, viewLng, viewLat, radius, cx, cy) {
+    const phi = deg2rad(lat), lam = deg2rad(lng);
+    const phi0 = deg2rad(viewLat), lam0 = deg2rad(viewLng);
+    const dLam = lam - lam0;
+    const x = Math.cos(phi) * Math.sin(dLam);
+    const y = Math.cos(phi0) * Math.sin(phi) - Math.sin(phi0) * Math.cos(phi) * Math.cos(dLam);
+    const z = Math.sin(phi0) * Math.sin(phi) + Math.cos(phi0) * Math.cos(phi) * Math.cos(dLam);
+    return { x: cx + x * radius, y: cy - y * radius, z };
+  }
+
+  const GLOBE_BASE_RADIUS_FACTOR = 0.465;
+  const GLOBE_REGIONS = [
+    { id: "east-asia",     match: (lat, lng) => lat >= 18 && lat <= 55 && lng >= 100 && lng <= 150, view: { lng: 120.0, lat: 24.5, zoom: 1.48 } },
+    { id: "se-asia",       match: (lat, lng) => lat >= -12 && lat < 18 && lng >= 92 && lng <= 142,  view: { lng: 108.0, lat: 6.0,  zoom: 1.45 } },
+    { id: "north-america", match: (lat, lng) => lat >= 15 && lat <= 72 && lng >= -140 && lng <= -55, view: { lng: -98.0, lat: 37.0, zoom: 1.35 } },
+    { id: "europe",        match: (lat, lng) => lat >= 35 && lat <= 70 && lng >= -12 && lng <= 42,  view: { lng: 10.0,  lat: 49.0, zoom: 1.55 } },
+    { id: "oceania",       match: (lat, lng) => lat >= -48 && lat <= -10 && lng >= 110 && lng <= 180, view: { lng: 142.0, lat: -28.0, zoom: 1.45 } },
+    { id: "south-america", match: (lat, lng) => lat >= -56 && lat < 15 && lng >= -85 && lng <= -32, view: { lng: -58.0, lat: -18.0, zoom: 1.35 } }
+  ];
+  function computeDefaultGlobeView(showsList) {
+    const counts = new Array(GLOBE_REGIONS.length).fill(0);
+    let firstValid = null;
+    for (let i = 0; i < showsList.length; i++) {
+      const s = showsList[i];
+      if (typeof s.lat !== "number" || typeof s.lng !== "number") continue;
+      if (!firstValid) firstValid = s;
+      for (let r = 0; r < GLOBE_REGIONS.length; r++) {
+        if (GLOBE_REGIONS[r].match(s.lat, s.lng)) { counts[r]++; break; }
+      }
+    }
+    let bestIdx = -1, bestCount = 0;
+    for (let r = 0; r < counts.length; r++) {
+      if (counts[r] > bestCount) { bestCount = counts[r]; bestIdx = r; }
+    }
+    if (bestIdx >= 0) return GLOBE_REGIONS[bestIdx].view;
+    if (firstValid) return { lng: firstValid.lng, lat: Math.max(-55, Math.min(55, firstValid.lat)), zoom: 1.45 };
+    return { lng: 120.0, lat: 24.5, zoom: 1.48 };
+  }
+  const GLOBE_DEFAULT_VIEW = computeDefaultGlobeView(SHOWS);
+  const GLOBE_MIN_ZOOM = 0.75;
+  const GLOBE_MAX_ZOOM = 3.6;
+  const GLOBE_ZOOM_STOPS = [0.88, 1.48, 2.35, 3.40];
+
+  const globeState = {
+    lng: GLOBE_DEFAULT_VIEW.lng, lat: GLOBE_DEFAULT_VIEW.lat, zoom: GLOBE_DEFAULT_VIEW.zoom,
+    targetLng: GLOBE_DEFAULT_VIEW.lng, targetLat: GLOBE_DEFAULT_VIEW.lat, targetZoom: GLOBE_DEFAULT_VIEW.zoom,
+    velLng: 0, velLat: 0, dragging: false, autoFly: false,
+    artistFilter: "__ALL__", yearFilter: "__ALL__",
+    variant: 1, // DEFAULT: 1 = Abstracted Straight-Line Soundwave, 0 = COBE x Spotify Liquid
+    fixedTime: null // Optional URL #time=<sec> override for deterministic QA
+  };
+
+  function getFilteredShows() {
+    return SHOWS.filter(s => {
+      if (globeState.artistFilter !== "__ALL__" && s.artist !== globeState.artistFilter) return false;
+      if (globeState.yearFilter !== "__ALL__" && String((s.date || "").slice(0, 4)) !== globeState.yearFilter) return false;
+      return true;
+    });
+  }
+
+  // Dark Thermal Editorial Backdrop (replaces planetarium starfield for deep Spotify 2026 unification)
+  function drawStarsLayer(ctx, w, h, state, t, starScale) {
+    const scale = starScale || 1;
+    ctx.fillStyle = "#05050B";
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle breathing thermal prism atmospheric blooms anchored at outer corners
+    const driftX = Math.sin((t || 0) * 0.28 + (state.lng || 0) * 0.012) * w * 0.04;
+    const driftY = Math.cos((t || 0) * 0.22) * h * 0.03;
+
+    const gBlue = ctx.createRadialGradient(w * 0.16 + driftX, h * 0.18 + driftY, 0, w * 0.16 + driftX, h * 0.18 + driftY, Math.max(w, h) * 0.72);
+    gBlue.addColorStop(0, "rgba(26, 42, 255, 0.22)");
+    gBlue.addColorStop(0.5, "rgba(26, 42, 255, 0.06)");
+    gBlue.addColorStop(1, "rgba(5, 5, 11, 0)");
+    ctx.fillStyle = gBlue;
+    ctx.fillRect(0, 0, w, h);
+
+    const gMag = ctx.createRadialGradient(w * 0.86 - driftX, h * 0.78 - driftY, 0, w * 0.86 - driftX, h * 0.78 - driftY, Math.max(w, h) * 0.68);
+    gMag.addColorStop(0, "rgba(242, 30, 95, 0.20)");
+    gMag.addColorStop(0.45, "rgba(255, 90, 26, 0.07)");
+    gMag.addColorStop(1, "rgba(5, 5, 11, 0)");
+    ctx.fillStyle = gMag;
+    ctx.fillRect(0, 0, w, h);
+
+    const gLime = ctx.createRadialGradient(w * 0.82, h * 0.14, 0, w * 0.82, h * 0.14, Math.max(w, h) * 0.42);
+    gLime.addColorStop(0, "rgba(226, 255, 62, 0.09)");
+    gLime.addColorStop(1, "rgba(5, 5, 11, 0)");
+    ctx.fillStyle = gLime;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle architectural topographic contour rings echoing Slides 1/2/4/5/6/7
+    ctx.save();
+    ctx.lineWidth = Math.max(1, 1.1 * scale);
+    const cx = w * 0.5, cy = h * 0.5;
+    const baseR = Math.min(w, h) * 0.54;
+    for (let i = 0; i < 4; i++) {
+      const rr = baseR * (0.98 + i * 0.22);
+      ctx.strokeStyle = i === 1 ? "rgba(226, 255, 62, 0.055)" : "rgba(255, 255, 255, 0.045)";
+      ctx.beginPath();
+      ctx.ellipse(cx + driftX * 0.35, cy + driftY * 0.35, rr, rr * 1.12, -0.22 + i * 0.14, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawOrbitalRing(ctx, R, cx, cy, tiltDeg, yawDeg, alpha) {
+    const steps = 120;
+    const tilt = deg2rad(tiltDeg), yaw = deg2rad(yawDeg);
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * Math.PI * 2;
+      const x = Math.cos(t), z = Math.sin(t);
+      const y1 = -z * Math.sin(tilt);
+      const z1 = z * Math.cos(tilt);
+      const x2 = x * Math.cos(yaw) + z1 * Math.sin(yaw);
+      const z2 = -x * Math.sin(yaw) + z1 * Math.cos(yaw);
+      const rr = R * 1.13;
+      pts.push({ x: cx + x2 * rr, y: cy - y1 * rr, z: z2 });
+    }
+    ctx.save();
+    ctx.beginPath();
+    let act = false;
+    pts.forEach(p => {
+      const inFront = p.z > 0 || Math.hypot(p.x - cx, p.y - cy) > R * 0.99;
+      if (inFront) { if (!act) { ctx.moveTo(p.x, p.y); act = true; } else ctx.lineTo(p.x, p.y); }
+      else act = false;
+    });
+    ctx.strokeStyle = `rgba(226, 255, 62, ${alpha.toFixed(3)})`;
+    ctx.lineWidth = Math.max(0.9, R * 0.0055);
+    ctx.setLineDash([3, 4]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGlobeOverlays(ctx, w, h, state, subset, t, opts) {
+    opts = opts || {};
+    const cx = w * 0.5;
+    const cy = h * (opts.centerYFrac != null ? opts.centerYFrac : 0.50);
+    const R = Math.min(w, h) * GLOBE_BASE_RADIUS_FACTOR * (opts.scaleOverride || 1) * state.zoom;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle Concept-A orbital dashed ring when zoomed out
+    if (state.zoom < 1.35 && opts.drawOrbit !== false) {
+      const orbitFade = Math.max(0, Math.min(1, (1.35 - state.zoom) / 0.55));
+      drawOrbitalRing(ctx, R, cx, cy, 24, -18, 0.42 * orbitFade);
+    }
+
+    // Glowing pure-white surface beacons with acid-lime thermal aura
+    const projected = [];
+    subset.forEach(s => {
+      const p = project3D(s.lng, s.lat, state.lng, state.lat, R, cx, cy);
+      if (p.z > 0.08) {
+        projected.push({ show: s, x: p.x, y: p.y, z: p.z });
+        const br = Math.min(18, Math.max(7, R * 0.075));
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, br);
+        g.addColorStop(0, "#FFFFFF");
+        g.addColorStop(0.28, "rgba(255,255,255,0.95)");
+        g.addColorStop(0.58, "rgba(226,255,62,0.40)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, br, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.min(3.4, Math.max(2.0, R * 0.015)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    return projected;
+  }
+
+  function buildClusters(projected, thresholdPx) {
+    const sorted = projected.slice().sort((a, b) => b.z - a.z);
+    const clusters = [];
+    sorted.forEach(pt => {
+      let best = null, bestD = Infinity;
+      for (let i = 0; i < clusters.length; i++) {
+        const d = Math.hypot(pt.x - clusters[i].x, pt.y - clusters[i].y);
+        if (d < thresholdPx && d < bestD) { best = clusters[i]; bestD = d; }
+      }
+      if (best) {
+        best.items.push(pt);
+        const n = best.items.length;
+        best.x = (best.x * (n - 1) + pt.x) / n;
+        best.y = (best.y * (n - 1) + pt.y) / n;
+        if (!best.primary._isRealCover && pt.show._isRealCover) best.primary = pt.show;
+      } else {
+        clusters.push({ x: pt.x, y: pt.y, items: [pt], primary: pt.show });
+      }
+    });
+    return clusters;
+  }
+
+  let lastGlobeSize = { w: 414, h: 736 };
+  function resizeGlobeCanvases() {
+    const rect = globeStage.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cw = Math.max(1, Math.round(rect.width * dpr));
+    const ch = Math.max(1, Math.round(rect.height * dpr));
+    globeStarsCanvas.width = cw; globeStarsCanvas.height = ch;
+    globeStarsCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    globeOverlayCanvas.width = cw; globeOverlayCanvas.height = ch;
+    globeOverlayCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    lastGlobeSize = { w: Math.max(1, rect.width), h: Math.max(1, rect.height), dpr, cw, ch };
+    return lastGlobeSize;
+  }
+
+  function resolveClusterCollisions(clusters, w, h, minGapX, minGapY, padX, topPad, botPad) {
+    clusters.forEach(cl => { cl.ax = cl.x; cl.ay = cl.y; });
+    if (clusters.length > 1) {
+      for (let iter = 0; iter < 20; iter++) {
+        for (let i = 0; i < clusters.length; i++) {
+          for (let j = i + 1; j < clusters.length; j++) {
+            const a = clusters[i], b = clusters[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            if (Math.abs(dx) < minGapX && Math.abs(dy) < minGapY) {
+              const dist = Math.hypot(dx, dy);
+              let nx, ny;
+              if (dist < 0.5) {
+                nx = Math.cos(j * 2.1);
+                ny = Math.sin(j * 2.1);
+              } else {
+                nx = dx / dist;
+                ny = dy / dist;
+              }
+              const ox = (minGapX - Math.abs(dx)) / minGapX;
+              const oy = (minGapY - Math.abs(dy)) / minGapY;
+              const push = Math.max(ox * minGapX, oy * minGapY) * 0.34;
+              const sx = nx * (ox >= oy ? 1.0 : 0.72);
+              const sy = ny * (oy >= ox ? 1.0 : 0.72);
+              a.x -= sx * push; a.y -= sy * push;
+              b.x += sx * push; b.y += sy * push;
+            }
+          }
+        }
+        // Gentle pull back toward real anchor so pins stay near their cities
+        for (let i = 0; i < clusters.length; i++) {
+          const cl = clusters[i];
+          let crowded = false;
+          for (let j = 0; j < clusters.length; j++) {
+            if (i === j) continue;
+            if (Math.abs(clusters[j].x - cl.x) < minGapX * 0.98 && Math.abs(clusters[j].y - cl.y) < minGapY * 0.98) {
+              crowded = true; break;
+            }
+          }
+          if (!crowded) {
+            cl.x += (cl.ax - cl.x) * 0.06;
+            cl.y += (cl.ay - cl.y) * 0.06;
+          }
+          cl.x = Math.max(padX, Math.min(w - padX, cl.x));
+          cl.y = Math.max(topPad, Math.min(h - botPad, cl.y));
+        }
+      }
+    } else {
+      clusters.forEach(cl => {
+        cl.x = Math.max(padX, Math.min(w - padX, cl.x));
+        cl.y = Math.max(topPad, Math.min(h - botPad, cl.y));
+      });
+    }
+    return clusters;
+  }
+
+  let activePinNodes = new Map(), lastClusterSig = "", pinStaggerEnter = true;
+  function resetGlobePinsForEntrance() {
+    pinsLayer.innerHTML = "";
+    activePinNodes.clear();
+    lastClusterSig = "";
+    pinStaggerEnter = true;
+  }
+  function syncGlobePins(projected) {
+    const threshold = globeState.zoom >= 2.8 ? 0 : globeState.zoom > 1.9 ? 20 : 34;
+    const clusters = threshold === 0
+      ? projected.map(pt => ({ x: pt.x, y: pt.y, items: [pt], primary: pt.show }))
+      : buildClusters(projected, threshold);
+
+    resolveClusterCollisions(clusters, lastGlobeSize.w, lastGlobeSize.h, 58, 70, 40, 126, 134);
+
+    const sig = clusters.map(c => c.items.map(it => it.show.id).sort().join("+")).join("|");
+    if (sig !== lastClusterSig) {
+      lastClusterSig = sig;
+      const nextKeys = new Set(clusters.map(c => c.items.map(it => it.show.id).sort().join("+")));
+      for (const [oldKey, oldNode] of activePinNodes.entries()) {
+        if (!nextKeys.has(oldKey)) {
+          oldNode.remove();
+          activePinNodes.delete(oldKey);
+        }
+      }
+      let newCount = 0;
+      const stepMs = pinStaggerEnter ? 68 : 42;
+      const baseMs = pinStaggerEnter ? 70 : 0;
+      clusters.forEach(cl => {
+        const key = cl.items.map(it => it.show.id).sort().join("+");
+        if (activePinNodes.has(key)) return;
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "globe-pin";
+        const delayMs = Math.min(380, baseMs + newCount * stepMs);
+        newCount++;
+        btn.style.setProperty("--pin-delay", `${delayMs}ms`);
+        btn.innerHTML = `
+          <div class="pin-inner">
+            ${cl.items.length > 1 ? '<div class="pin-stack-back"></div>' : ""}
+            <div class="pin-card"><img src="${cl.primary._coverImg}" alt="${escHtml(cl.primary.artist)}" /></div>
+            <div class="pin-pointer"></div>
+            ${cl.items.length > 1 ? `<span class="pin-badge">${cl.items.length}</span>` : ""}
+            <span class="pin-city-tag">${escHtml(cl.items.length > 1 ? `${cl.primary.city}等` : cl.primary.city)}</span>
+          </div>
+        `;
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          if (cl.items.length > 1) {
+            const avgLat = cl.items.reduce((a, b) => a + b.show.lat, 0) / cl.items.length;
+            const avgLng = cl.items.reduce((a, b) => a + b.show.lng, 0) / cl.items.length;
+            flyTo(avgLng, avgLat, Math.min(GLOBE_MAX_ZOOM, Math.max(globeState.zoom * 1.5, 3.2)));
+          } else {
+            openShowDetail(cl.primary);
+          }
+        });
+        pinsLayer.appendChild(btn);
+        activePinNodes.set(key, btn);
+      });
+      pinStaggerEnter = false;
+    }
+
+    clusters.forEach(cl => {
+      const node = activePinNodes.get(cl.items.map(it => it.show.id).sort().join("+"));
+      if (node) {
+        const maxZ = cl.items.reduce((m, it) => Math.max(m, it.z), 0);
+        const edgeAlpha = Math.max(0, Math.min(1, (maxZ - 0.08) / 0.20));
+        node.style.transform = `translate(${cl.x.toFixed(1)}px, ${cl.y.toFixed(1)}px) translate(-50%, calc(-100% - 8px))`;
+        node.style.zIndex = String(Math.round(maxZ * 100));
+        node.style.opacity = edgeAlpha.toFixed(3);
+      }
+    });
+    return clusters;
+  }
+
+  function drawGlobeFrame(t) {
+    const s = lastGlobeSize;
+    const dpr = s.dpr || 1;
+    const R = Math.min(s.w, s.h) * GLOBE_BASE_RADIUS_FACTOR * globeState.zoom;
+    const filtered = getFilteredShows();
+    const renderT = globeState.fixedTime != null ? globeState.fixedTime : t;
+    drawStarsLayer(globeStarsCtx, s.w, s.h, globeState, renderT, 1.0);
+    if (globeRenderer) {
+      globeRenderer.render(
+        s.cw || Math.round(s.w * dpr),
+        s.ch || Math.round(s.h * dpr),
+        s.w * 0.5 * dpr,
+        s.h * 0.50 * dpr,
+        R * dpr,
+        globeState.lng,
+        globeState.lat,
+        globeState.variant,
+        buildHotspotVectors(filtered),
+        renderT
+      );
+    }
+    const proj = drawGlobeOverlays(globeOverlayCtx, s.w, s.h, globeState, filtered, renderT, { centerYFrac: 0.50 });
+    const clusters = syncGlobePins(proj);
+
+    // Draw delicate crisp white anchor leader hairlines for displaced pins
+    globeOverlayCtx.save();
+    globeOverlayCtx.strokeStyle = "rgba(255,255,255,0.52)";
+    globeOverlayCtx.lineWidth = 1.1;
+    globeOverlayCtx.lineCap = "round";
+    clusters.forEach(cl => {
+      if (Math.hypot(cl.x - cl.ax, cl.y - cl.ay) > 10) {
+        globeOverlayCtx.beginPath();
+        globeOverlayCtx.moveTo(cl.ax, cl.ay);
+        globeOverlayCtx.lineTo(cl.x, cl.y - 6);
+        globeOverlayCtx.stroke();
+        globeOverlayCtx.fillStyle = "rgba(255,255,255,0.88)";
+        globeOverlayCtx.beginPath();
+        globeOverlayCtx.arc(cl.ax, cl.ay, 2.0, 0, Math.PI * 2);
+        globeOverlayCtx.fill();
+      }
+    });
+    globeOverlayCtx.restore();
+  }
+
+  function shortestLngDiff(from, to) {
+    let d = ((to - from + 540) % 360) - 180;
+    if (d < -180) d += 360;
+    return d;
+  }
+  function flyTo(lng, lat, zoom) {
+    globeState.targetLng = lng;
+    globeState.targetLat = Math.max(-68, Math.min(72, lat));
+    globeState.targetZoom = Math.max(GLOBE_MIN_ZOOM, Math.min(GLOBE_MAX_ZOOM, zoom));
+    globeState.velLng = 0; globeState.velLat = 0; globeState.autoFly = true;
+  }
+
+  // Mini Soundwave WebGL Globe orb for Slide 7
+  function renderMiniGlobe() {
+    const c = document.getElementById("p7MiniGlobe");
+    const ctx = c.getContext("2d");
+    const miniView = { lng: GLOBE_DEFAULT_VIEW.lng, lat: GLOBE_DEFAULT_VIEW.lat, zoom: 1.0 };
+    drawStarsLayer(ctx, 240, 240, miniView, 1.4, 0.7);
+    if (offGlobeRenderer) {
+      if (abstractHeightCanvas && !offGlobeRenderer.isReady()) offGlobeRenderer.uploadHeight(abstractHeightCanvas);
+      offGlobeRenderer.render(240, 240, 120, 120, 108, miniView.lng, miniView.lat, globeState.variant, buildHotspotVectors(SHOWS), 1.4);
+      ctx.drawImage(offGlobeCanvas, 0, 0, 240, 240);
+    }
+    const ov = document.createElement("canvas");
+    ov.width = 240; ov.height = 240;
+    drawGlobeOverlays(ov.getContext("2d"), 240, 240, miniView, SHOWS, 1.4, {
+      centerYFrac: 0.5, scaleOverride: 0.96, drawOrbit: false
+    });
+    ctx.drawImage(ov, 0, 0);
+  }
+
+  // Pointer drag + pinch + wheel zoom on Slide 3 globe
+  const activePointers = new Map();
+  let lastPinchDist = null, lastDragPos = null;
+  globeStage.addEventListener("pointerdown", e => {
+    if (e.target.closest(".globe-pin")) return;
+    globeStage.setPointerCapture(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    globeState.dragging = true; globeState.autoFly = false;
+    globeState.velLng = 0; globeState.velLat = 0;
+    lastDragPos = { x: e.clientX, y: e.clientY };
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+  globeStage.addEventListener("pointermove", e => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (lastPinchDist) globeState.zoom = Math.max(GLOBE_MIN_ZOOM, Math.min(GLOBE_MAX_ZOOM, globeState.zoom * (dist / lastPinchDist)));
+      lastPinchDist = dist; return;
+    }
+    if (lastDragPos) {
+      const dx = e.clientX - lastDragPos.x, dy = e.clientY - lastDragPos.y;
+      const sens = 0.28 / Math.pow(globeState.zoom, 0.72);
+      globeState.lng -= dx * sens;
+      globeState.lat = Math.max(-68, Math.min(72, globeState.lat + dy * sens));
+      globeState.velLng = -dx * sens * 0.45; globeState.velLat = dy * sens * 0.45;
+      lastDragPos = { x: e.clientX, y: e.clientY };
+    }
+  });
+  const endPtr = e => {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) lastPinchDist = null;
+    if (activePointers.size === 0) { globeState.dragging = false; lastDragPos = null; }
+  };
+  globeStage.addEventListener("pointerup", endPtr);
+  globeStage.addEventListener("pointercancel", endPtr);
+  globeStage.addEventListener("wheel", e => {
+    e.preventDefault(); globeState.autoFly = false;
+    globeState.zoom = Math.max(GLOBE_MIN_ZOOM, Math.min(GLOBE_MAX_ZOOM, globeState.zoom * (e.deltaY < 0 ? 1.16 : 0.86)));
+  }, { passive: false });
+
+  document.getElementById("globeZoomIn").addEventListener("click", () => {
+    const cur = globeState.autoFly ? globeState.targetZoom : globeState.zoom;
+    const next = GLOBE_ZOOM_STOPS.find(z => z > cur + 0.08) || GLOBE_ZOOM_STOPS[GLOBE_ZOOM_STOPS.length - 1];
+    flyTo(globeState.lng, globeState.lat, next);
+  });
+  document.getElementById("globeZoomOut").addEventListener("click", () => {
+    const cur = globeState.autoFly ? globeState.targetZoom : globeState.zoom;
+    const prev = GLOBE_ZOOM_STOPS.slice().reverse().find(z => z < cur - 0.08) || GLOBE_ZOOM_STOPS[0];
+    flyTo(globeState.lng, globeState.lat, prev);
+  });
+  document.getElementById("globeReset").addEventListener("click", () => flyTo(GLOBE_DEFAULT_VIEW.lng, GLOBE_DEFAULT_VIEW.lat, GLOBE_DEFAULT_VIEW.zoom));
+
+  /* -----------------------------------------------------------
+   * 6. POPULATE ALL 7 SLIDES
+   * ----------------------------------------------------------- */
+  const openingShow = SHOWS.find(s => s.id === (HIGHLIGHTS.milestones && HIGHLIGHTS.milestones.openingShowId)) || SHOWS[0];
+  const farthestShow = SHOWS.find(s => s.id === (HIGHLIGHTS.milestones && HIGHLIGHTS.milestones.farthestShowId))
+    || SHOWS.slice().sort((a, b) => (b.distanceFromHomeKm || 0) - (a.distanceFromHomeKm || 0))[0] || SHOWS[0];
+  const closingShow = SHOWS.find(s => s.id === (HIGHLIGHTS.milestones && HIGHLIGHTS.milestones.closingShowId)) || SHOWS[SHOWS.length - 1];
+  const featuredShow = SHOWS.find(s => s.id === (HIGHLIGHTS.topArtist && HIGHLIGHTS.topArtist.featuredShowId)) || closingShow || SHOWS[0];
+
+  function getTitleLines(title) {
+    const raw = String(title || "LIVE WRAPPED").trim();
+    const parts = raw.split(/\s+/).filter(Boolean);
+    if (parts.length <= 1) return [raw];
+    return [parts[0], parts.slice(1).join(" ")];
+  }
+  const TITLE_LINES = getTitleLines(META.title);
+
+  document.title = `${YEAR_LABEL} ${META.title}`;
+  document.getElementById("p1Kicker").textContent = COMPUTED.isMultiYear ? `MULTI-YEAR ${META.title}` : `${YEAR_LABEL} ${META.title}`;
+  document.getElementById("p1Year").textContent = YEAR_LABEL;
+  document.getElementById("p1Title").innerHTML = TITLE_LINES.map(escHtml).join("<br/>");
+  document.querySelector(".p7-brand").innerHTML = TITLE_LINES.map(escHtml).join("<br/>");
+  document.getElementById("p1Sub").textContent = META.subtitle || "你的线下演出现场年度档案";
+  document.getElementById("p1MetaLine").textContent = `${COMPUTED.totalShows} SHOWS · ${COMPUTED.totalCities} CITIES · ${COMPUTED.totalDistanceKm.toLocaleString("en-US")} KM`;
+  if (openingShow) {
+    document.getElementById("p1OpenImg").src = openingShow._coverImg;
+    document.getElementById("p1OpenArtist").textContent = `${openingShow.artist} · ${openingShow.city}`;
+    document.getElementById("p1OpenMeta").textContent = `${openingShow.date} · ${openingShow.venue}`;
+  } else {
+    document.getElementById("p1OpeningCard").style.display = "none";
+  }
+
+  document.getElementById("p2Span").textContent = COMPUTED.isMultiYear
+    ? `${YEAR_LABEL} · 跨越 ${COMPUTED.years.length} 年 · ${COMPUTED.spanDays} 天现场记忆`
+    : `${YEAR_LABEL} · 全年现场轨迹`;
+  document.getElementById("statShows").dataset.target = COMPUTED.totalShows;
+  document.getElementById("statCitiesVenues").textContent = `${COMPUTED.totalCities} 座城市 · ${COMPUTED.totalVenues} 座场馆`;
+  document.getElementById("statDist").dataset.target = COMPUTED.totalDistanceKm;
+  document.getElementById("statSpend").dataset.target = Math.round(COMPUTED.totalSpend);
+  document.getElementById("statDistSub").textContent = COMPUTED.distanceMode === "from-home" && META.homeCity
+    ? `ONE-WAY FROM ${String(META.homeCity.enName || META.homeCity.name).toUpperCase()}`
+    : "SEQUENTIAL CITY-TO-CITY";
+
+  function setFinalStatsText() {
+    document.getElementById("statShows").textContent = String(COMPUTED.totalShows);
+    document.getElementById("statDist").textContent = COMPUTED.totalDistanceKm.toLocaleString("en-US");
+    document.getElementById("statSpend").textContent = `${CURRENCY}${Math.round(COMPUTED.totalSpend).toLocaleString("en-US")}`;
+  }
+  function runCountUps() {
+    const anim = (el, fmt) => {
+      const target = Number(el.dataset.target || 0), start = performance.now();
+      const tick = now => {
+        const p = Math.min(1, (now - start) / 820);
+        el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    anim(document.getElementById("statShows"), v => String(v));
+    anim(document.getElementById("statDist"), v => v.toLocaleString("en-US"));
+    anim(document.getElementById("statSpend"), v => `${CURRENCY}${v.toLocaleString("en-US")}`);
+  }
+
+  // Receipt
+  document.getElementById("receiptSub").textContent = `${YEAR_LABEL} · ${META.userName || "LIVE FAN"} · ${COMPUTED.totalShows} SHOWS`;
+  document.getElementById("receiptItems").innerHTML = SHOWS.map((s, i) => `
+    <div class="receipt-row">
+      <div class="receipt-row-left">
+        <strong>${String(i + 1).padStart(2, "0")} ${escHtml(s.artist)}</strong>
+        <span>${escHtml(s.date)} · ${escHtml(s.city)} · ${escHtml(s.platform || "TICKET")}</span>
+      </div>
+      <div class="receipt-row-price">${CURRENCY}${Number(s.price || 0).toFixed(0)}</div>
+    </div>`).join("");
+  document.getElementById("receiptTotals").innerHTML = `
+    <div><span>总场次 / 城市</span><strong>${COMPUTED.totalShows} 场 / ${COMPUTED.totalCities} 城</strong></div>
+    <div><span>跨城里程</span><strong>${COMPUTED.totalDistanceKm.toLocaleString("en-US")} km</strong></div>
+    <div class="grand"><span>TOTAL 票面合计</span><span>${CURRENCY}${COMPUTED.totalSpend.toFixed(2)}</span></div>`;
+
+  // Slide 4 Trading Card (fixed up to 3 cards: user-specified `highlights.featuredCardIds` first, then Opening → Farthest → Closing)
+  const tcList = [];
+  const OPENING_BADGE = COMPUTED.isMultiYear ? "★ 开篇第一场" : "★ 开年第一场";
+  const CLOSING_BADGE = COMPUTED.isMultiYear ? "★ 收官现场" : "★ 年尾最后一场";
+  const FARTHEST_BADGE = "★ 最远奔赴";
+  const resolveCardBadge = (s, defaultLabel) => {
+    if (openingShow && s.id === openingShow.id) return OPENING_BADGE;
+    if (closingShow && s.id === closingShow.id) return CLOSING_BADGE;
+    if (farthestShow && s.id === farthestShow.id && (s.distanceFromHomeKm || 0) > 0) return FARTHEST_BADGE;
+    return defaultLabel || "★ 精选现场";
+  };
+  const pushU = (s, badge) => {
+    if (s && tcList.length < 3 && !tcList.some(x => x.show.id === s.id)) {
+      tcList.push({ show: s, badge: badge || resolveCardBadge(s) });
+    }
+  };
+  if (Array.isArray(HIGHLIGHTS.featuredCardIds)) {
+    HIGHLIGHTS.featuredCardIds.forEach(id => {
+      const found = SHOWS.find(s => s.id === id);
+      if (found) pushU(found, resolveCardBadge(found, "★ 精选收藏"));
+    });
+  }
+  pushU(openingShow, OPENING_BADGE);
+  if (farthestShow && (farthestShow.distanceFromHomeKm || 0) > 0) pushU(farthestShow, FARTHEST_BADGE);
+  pushU(closingShow, CLOSING_BADGE);
+  SHOWS.filter(s => s._isRealTicket).forEach(s => pushU(s, "★ 精选现场"));
+  SHOWS.forEach(s => pushU(s, "★ 精选现场"));
+  const finalTcList = tcList.slice(0, 3);
+  let activeTcIdx = 0;
+  function renderTradingCard(idx) {
+    const item = finalTcList[idx] || (SHOWS[0] ? { show: SHOWS[0], badge: "★ 精选收藏" } : null);
+    if (!item) return;
+    const s = item.show;
+    activeTcIdx = idx;
+    document.getElementById("tcImg").src = s._coverImg;
+    document.getElementById("tcBadge").textContent = s.platform ? `${s.platform} · ${s.city}` : s.city;
+    document.getElementById("tcArtist").textContent = s.artist;
+    document.getElementById("tcArtistEn").textContent = s.artistEn || s.cityEn || "LIVE";
+    document.getElementById("tcTour").textContent = s.tour;
+    document.getElementById("tcVenue").textContent = `${s.city} · ${s.venue}`;
+    document.getElementById("tcDateSeat").textContent = `${s.date} · ${(s.seat || "现场票").slice(0, 12)}`;
+    document.getElementById("tcRarity").textContent = item.badge;
+    document.querySelectorAll(".tc-chip").forEach((b, i) => b.classList.toggle("active", i === idx));
+  }
+  document.getElementById("tcSwitcher").innerHTML = finalTcList.map((item, i) => {
+    const s = item.show;
+    const label = s.artist;
+    return `<button class="tc-chip${i === 0 ? " active" : ""}" type="button" data-idx="${i}" title="${escHtml(s.artist)}">${escHtml(label)}</button>`;
+  }).join("");
+  document.getElementById("tcSwitcher").addEventListener("click", e => {
+    const b = e.target.closest(".tc-chip");
+    if (b) renderTradingCard(Number(b.dataset.idx));
+  });
+  renderTradingCard(0);
+
+  const tcEl = document.getElementById("tradingCard");
+  tcEl.addEventListener("pointermove", e => {
+    const r = tcEl.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    tcEl.style.transform = `rotateX(${((0.5-py)*14).toFixed(2)}deg) rotateY(${((px-0.5)*16).toFixed(2)}deg)`;
+    tcEl.style.setProperty("--shimmer-x", `${((px-0.5)*90).toFixed(1)}%`);
+  });
+  tcEl.addEventListener("pointerleave", () => {
+    tcEl.style.transform = "rotateX(0deg) rotateY(0deg)";
+    tcEl.style.setProperty("--shimmer-x", "-30%");
+  });
+
+  // Slide 5 Editorial Collage
+  document.getElementById("p5Issue").innerHTML = `${YEAR_LABEL}<br/>${SHOWS.length} STUBS`;
+  const realTicketShows = SHOWS.filter(s => s._isRealTicket);
+  const wallPool = realTicketShows.concat(SHOWS.filter(s => !s._isRealTicket)).slice(0, 4);
+  const mkWall = (s, cls) => !s ? "" : `
+    <button class="wall-item ${cls}" type="button" data-id="${escHtml(s.id)}">
+      <img src="${s._coverImg}" alt="${escHtml(s.artist)}" />
+      ${s._isRealTicket ? '<span class="wall-proof-tag">实拍凭证</span>' : ""}
+      <div class="wall-cap"><strong>${escHtml(s.artist)}</strong><span>${escHtml(s.date)} · ${escHtml(s.city)}</span></div>
+    </button>`;
+  document.getElementById("wallGrid").innerHTML = `
+    <div class="wall-col">${mkWall(wallPool[0], "tall tilt-l")}${mkWall(wallPool[2], "tilt-r")}</div>
+    <div class="wall-col">${mkWall(wallPool[1], "tall tilt-r")}${mkWall(wallPool[3], "tilt-l")}</div>`;
+  document.getElementById("wallGrid").addEventListener("click", e => {
+    const btn = e.target.closest(".wall-item");
+    if (!btn) return;
+    const s = SHOWS.find(x => x.id === btn.dataset.id);
+    if (!s) return;
+    // Always show authentic full ticket screenshot inside lightbox!
+    document.getElementById("lightboxImg").src = s._ticketImg;
+    document.getElementById("lightboxCap").textContent = `${s.artist} — ${s.tour} · ${s.date} · ${s.venue}`;
+    document.getElementById("lightboxOverlay").classList.add("open");
+  });
+  document.getElementById("p5Milestones").innerHTML = `
+    <div><div class="ms-cell-k">OPENING</div><div class="ms-cell-v">${escHtml(openingShow ? openingShow.city : "—")}</div><div class="ms-cell-sub">${escHtml(openingShow ? openingShow.date.slice(2) : "")}</div></div>
+    <div><div class="ms-cell-k">FARTHEST</div><div class="ms-cell-v">${escHtml(farthestShow ? farthestShow.city : "—")}</div><div class="ms-cell-sub">${farthestShow ? (farthestShow.distanceFromHomeKm || 0).toLocaleString("en-US") + " km" : ""}</div></div>
+    <div><div class="ms-cell-k">LATEST</div><div class="ms-cell-v">${escHtml(closingShow ? closingShow.city : "—")}</div><div class="ms-cell-sub">${escHtml(closingShow ? closingShow.date.slice(2) : "")}</div></div>`;
+
+  // Slide 6 Persona + Totem + Book
+  document.getElementById("p6Totem").innerHTML = `
+    <svg viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="90" cy="90" r="78" stroke="#E2FF3E" stroke-width="2" stroke-dasharray="8 6" opacity="0.65"/>
+      <ellipse cx="90" cy="90" rx="68" ry="26" stroke="#FFFFFF" stroke-width="3" transform="rotate(-24 90 90)"/>
+      <ellipse cx="90" cy="90" rx="68" ry="26" stroke="#E2FF3E" stroke-width="3" transform="rotate(34 90 90)"/>
+      <ellipse cx="90" cy="90" rx="68" ry="26" stroke="#57E8FF" stroke-width="2.4" transform="rotate(90 90 90)" opacity="0.82"/>
+      <path d="M90 36 L98 80 L144 90 L98 100 L90 144 L82 100 L36 90 L82 80 Z" fill="#E2FF3E"/>
+      <circle cx="90" cy="90" r="9" fill="#07070B"/>
+    </svg>`;
+  document.getElementById("p6Code").textContent = PERSONA.code;
+  document.getElementById("p6TitleEn").textContent = PERSONA.titleEn;
+  document.getElementById("p6TitleZh").textContent = PERSONA.titleZh;
+  document.getElementById("p6Desc").textContent = PERSONA.description;
+  document.getElementById("p6Traits").innerHTML = (PERSONA.traits || []).map(t => `<span># ${escHtml(t)}</span>`).join("");
+
+  // Compute 3 objective Live DNA metrics to anchor Slide 6's persona
+  const VENUE_TYPE_ZH = { arena: "体育馆", livehouse: "Livehouse", festival: "音乐节", dome: "巨蛋", hall: "音乐厅" };
+  const vtCounts = {};
+  SHOWS.forEach(s => { const k = String(s.venueType || "livehouse").toLowerCase(); vtCounts[k] = (vtCounts[k] || 0) + 1; });
+  const topVt = Object.entries(vtCounts).sort((a, b) => b[1] - a[1])[0] || ["livehouse", SHOWS.length];
+  const P6_DNA_ITEMS = [
+    { k: "STAGE DNA", v: VENUE_TYPE_ZH[topVt[0]] || topVt[0].toUpperCase(), s: `${topVt[1]} 场主场偏好` },
+    { k: "FOOTPRINT", v: `${COMPUTED.totalCities} 座城市`, s: `${COMPUTED.totalCountries || 1} 个国家/地区` },
+    { k: "PEAK TIME", v: COMPUTED.busiestMonth || YEAR_LABEL, s: `${COMPUTED.spanDays || 1} 天时间跨度` }
+  ];
+  document.getElementById("p6Dna").innerHTML = P6_DNA_ITEMS.map(d => `
+    <div>
+      <div class="p6-dna-k">${escHtml(d.k)}</div>
+      <div class="p6-dna-v">${escHtml(d.v)}</div>
+      <div class="p6-dna-s">${escHtml(d.s)}</div>
+    </div>`).join("");
+
+  document.getElementById("p6BookYear").textContent = YEAR_LABEL;
+  document.getElementById("p6BookSpine").textContent = PERSONA.bookTitle;
+  document.getElementById("p6BookTitle").textContent = `《${PERSONA.bookTitle}》`;
+  document.getElementById("p6BookSub").textContent = PERSONA.bookSubtitle;
+
+  // Slide 7 Poster + Skins (Top 5 Artists ranked by show count, breaking ties by featured / real ticket / recency)
+  document.getElementById("p7Year").textContent = `${YEAR_LABEL} LIVE ARCHIVE`;
+  document.getElementById("p7Persona").textContent = PERSONA.titleZh;
+  const artistMap = new Map();
+  SHOWS.forEach(s => {
+    const key = String(s.artist || "").trim();
+    if (!key) return;
+    if (!artistMap.has(key)) artistMap.set(key, { artist: key, shows: [], cities: [] });
+    const entry = artistMap.get(key);
+    entry.shows.push(s);
+    if (s.city && !entry.cities.includes(s.city)) entry.cities.push(s.city);
+  });
+  const topArtistName = HIGHLIGHTS.topArtist && HIGHLIGHTS.topArtist.name ? String(HIGHLIGHTS.topArtist.name).trim() : "";
+  const topListArtists = Array.from(artistMap.values()).map(entry => {
+    const primaryShow = (featuredShow && featuredShow.artist === entry.artist ? featuredShow : null)
+      || entry.shows.find(x => x._isRealCover)
+      || entry.shows.find(x => x._isRealTicket)
+      || entry.shows[entry.shows.length - 1];
+    const latestDate = entry.shows.reduce((mx, x) => (String(x.date || "") > mx ? String(x.date || "") : mx), "");
+    const count = entry.shows.length;
+    const cityStr = entry.cities.slice(0, 3).join(" / ") + (entry.cities.length > 3 ? " 等" : "");
+    const metaText = count > 1
+      ? `×${count} 场 · ${cityStr || primaryShow.venue}`
+      : `${primaryShow.city} · ${primaryShow.venue}`;
+    const rightTag = count > 1 ? `×${count} SHOWS` : (primaryShow.date || "");
+    return {
+      artist: entry.artist,
+      count,
+      primaryShow,
+      metaText,
+      rightTag,
+      isFeatured: entry.artist === topArtistName,
+      hasRealTicket: entry.shows.some(x => x._isRealTicket),
+      latestDate
+    };
+  }).sort((a, b) =>
+    (b.count - a.count)
+    || ((b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0))
+    || ((b.hasRealTicket ? 1 : 0) - (a.hasRealTicket ? 1 : 0))
+    || b.latestDate.localeCompare(a.latestDate)
+  ).slice(0, 5);
+
+  document.getElementById("p7List").innerHTML = topListArtists.map((it, i) => `
+    <div class="p7-row">
+      <div class="p7-rank">${String(i + 1).padStart(2, "0")}</div>
+      <img src="${it.primaryShow._coverImg}" alt="${escHtml(it.artist)}" />
+      <div class="p7-row-copy">
+        <div class="p7-row-artist">${escHtml(it.artist)}</div>
+        <div class="p7-row-meta">${escHtml(it.metaText)}</div>
+      </div>
+    </div>`).join("");
+  document.getElementById("p7Stats").innerHTML = `
+    <div><div class="p7-st-n tabular">${COMPUTED.totalShows} 场</div><div class="p7-st-l">${COMPUTED.totalCities} 座城市</div></div>
+    <div><div class="p7-st-n tabular">${COMPUTED.totalDistanceKm >= 1000 ? (COMPUTED.totalDistanceKm / 1000).toFixed(1) + "k" : COMPUTED.totalDistanceKm}</div><div class="p7-st-l">跨城 KM</div></div>
+    <div><div class="p7-st-n tabular">${CURRENCY}${Math.round(COMPUTED.totalSpend)}</div><div class="p7-st-l">票面累计</div></div>`;
+
+  function applySkin(skinIdOrIdx) {
+    const idx = typeof skinIdOrIdx === "number"
+      ? skinIdOrIdx
+      : Math.max(0, THERMAL_PALETTES.findIndex(p => p.id === skinIdOrIdx));
+    activeSkinIdx = idx;
+    const p = THERMAL_PALETTES[idx];
+    document.querySelector(".slide-7").style.setProperty("--s7-accent", p.accent);
+    document.querySelectorAll(".skin-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    if (currentSlide === 6) {
+      currentPalIdx = idx;
+      targetSeed = 1.2 + idx * 0.9;
+      renderThermalOnce(idx, 1.4, targetSeed);
+    }
+  }
+  document.getElementById("skinRow").innerHTML = THERMAL_PALETTES.map((p, i) => `
+    <button class="skin-btn${i === 0 ? " active" : ""}" type="button" data-skin="${p.id}" title="${p.name}" aria-label="切换 ${p.name} 皮肤">
+      <span class="skin-dot" style="background:${p.dot}"></span>
+    </button>`).join("");
+  document.getElementById("skinRow").addEventListener("click", e => {
+    const b = e.target.closest(".skin-btn");
+    if (b) applySkin(b.dataset.skin);
+  });
+
+  // Globe Filter Popover & Detail Sheet
+  const filterPill = document.getElementById("filterPill");
+  const filterPopover = document.getElementById("filterPopover");
+  function formatGlobeMetaLine(filtered, cityCount) {
+    const showWord = filtered.length === 1 ? "SHOW" : "SHOWS";
+    const cityWord = cityCount === 1 ? "CITY" : "CITIES";
+    const isFiltered = globeState.artistFilter !== "__ALL__" || globeState.yearFilter !== "__ALL__";
+    if (!isFiltered) {
+      return `${filtered.length} ${showWord} · ${cityCount} ${cityWord} · ${COMPUTED.totalDistanceKm.toLocaleString("en-US")} KM`;
+    }
+    const prefix = globeState.artistFilter !== "__ALL__" ? globeState.artistFilter : globeState.yearFilter;
+    return `${prefix} · ${filtered.length} ${showWord} · ${cityCount} ${cityWord}`;
+  }
+
+  function renderFilterUI() {
+    const filtered = getFilteredShows();
+    const cities = new Set(filtered.map(s => s.city));
+    const avs = (filtered.length ? filtered : SHOWS).slice(0, 3).map(s => s._coverImg);
+    document.getElementById("filterAvatars").innerHTML = avs.map(src => `<img src="${src}" alt=""/>`).join("");
+    document.getElementById("filterTitle").textContent = globeState.artistFilter !== "__ALL__"
+      ? globeState.artistFilter
+      : globeState.yearFilter !== "__ALL__" ? `${globeState.yearFilter} 年全部` : "全部艺人";
+    document.getElementById("filterSub").innerHTML = `${filtered.length} 场 <b>· ${cities.size} 城</b>`;
+    const p3Meta = document.getElementById("p3MetaLine");
+    if (p3Meta) p3Meta.textContent = formatGlobeMetaLine(filtered, cities.size);
+    const artists = [], seen = new Set();
+    SHOWS.forEach(s => { if (!seen.has(s.artist)) { seen.add(s.artist); artists.push({ name: s.artist, img: s._coverImg, count: SHOWS.filter(x => x.artist === s.artist).length }); } });
+    const yearHtml = COMPUTED.years.length > 1 ? `
+      <div class="filter-sec-label">YEAR FILTER · 年份</div>
+      <div class="year-chips">
+        <button class="year-chip${globeState.yearFilter === "__ALL__" ? " active" : ""}" data-year="__ALL__">全部</button>
+        ${COMPUTED.years.map(y => `<button class="year-chip${globeState.yearFilter === String(y) ? " active" : ""}" data-year="${y}">${y}</button>`).join("")}
+      </div>` : "";
+    filterPopover.innerHTML = `${yearHtml}<div class="filter-sec-label">ARTIST · 艺人筛选</div>
+      <button class="artist-opt${globeState.artistFilter === "__ALL__" ? " active" : ""}" data-artist="__ALL__">
+        <img src="${(SHOWS[0] && SHOWS[0]._coverImg) || ""}" alt=""/><span class="artist-opt-name">全部艺人</span><span class="artist-opt-count">${SHOWS.length}</span>
+      </button>
+      ${artists.map(a => `<button class="artist-opt${globeState.artistFilter === a.name ? " active" : ""}" data-artist="${escHtml(a.name)}"><img src="${a.img}" alt=""/><span class="artist-opt-name">${escHtml(a.name)}</span><span class="artist-opt-count">${a.count}</span></button>`).join("")}`;
+  }
+  renderFilterUI();
+  filterPill.addEventListener("click", e => {
+    e.stopPropagation();
+    const o = filterPopover.classList.toggle("open");
+    filterPill.classList.toggle("open", o);
+  });
+  filterPopover.addEventListener("click", e => {
+    e.stopPropagation();
+    const yb = e.target.closest(".year-chip");
+    if (yb) { globeState.yearFilter = yb.dataset.year; renderFilterUI(); focusFiltered(); return; }
+    const ab = e.target.closest(".artist-opt");
+    if (ab) {
+      globeState.artistFilter = ab.dataset.artist; renderFilterUI();
+      filterPopover.classList.remove("open", "instant"); filterPill.classList.remove("open"); focusFiltered();
+    }
+  });
+  document.addEventListener("click", () => { filterPopover.classList.remove("open", "instant"); filterPill.classList.remove("open"); });
+  function focusFiltered() {
+    const list = getFilteredShows();
+    if (!list.length) return;
+    if (list.length === 1) flyTo(list[0].lng, list[0].lat, 2.35);
+    else if (globeState.artistFilter === "__ALL__" && globeState.yearFilter === "__ALL__") flyTo(GLOBE_DEFAULT_VIEW.lng, GLOBE_DEFAULT_VIEW.lat, GLOBE_DEFAULT_VIEW.zoom);
+    else flyTo(list.reduce((a, b) => a + b.lng, 0) / list.length, list.reduce((a, b) => a + b.lat, 0) / list.length, 1.3);
+  }
+
+  function openShowDetail(s) {
+    document.getElementById("detailContent").innerHTML = `
+      <div class="detail-hero">
+        <img src="${s._ticketImg}" alt="${escHtml(s.artist)}" id="detailZoomImg" />
+        <div class="detail-copy">
+          <span class="detail-badge">${escHtml(s.platform || "LIVE TICKET")} · ${escHtml(s.city)}</span>
+          <div class="detail-artist">${escHtml(s.artist)}</div>
+          <div class="detail-tour">${escHtml(s.tour)}</div>
+          ${s.note ? `<div class="detail-note">${escHtml(s.note)}</div>` : ""}
+        </div>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-cell full"><div class="detail-cell-k">EXACT VENUE</div><div class="detail-cell-v">${escHtml(s.venue)}</div></div>
+        <div class="detail-cell"><div class="detail-cell-k">DATE / TIME</div><div class="detail-cell-v">${escHtml(s.date)} ${escHtml(s.time || "")}</div></div>
+        <div class="detail-cell"><div class="detail-cell-k">SEAT / TIER</div><div class="detail-cell-v">${escHtml(s.seat || "—")}</div></div>
+        <div class="detail-cell"><div class="detail-cell-k">FACE VALUE</div><div class="detail-cell-v">${CURRENCY}${Number(s.price || 0).toFixed(2)}</div></div>
+        <div class="detail-cell"><div class="detail-cell-k">WGS-84 / DIST</div><div class="detail-cell-v" style="font-family:var(--font-mono);font-size:10px;">${Number(s.lat || 0).toFixed(4)}, ${Number(s.lng || 0).toFixed(4)}${s.distanceFromHomeKm ? ` · ${s.distanceFromHomeKm}km` : ""}</div></div>
+      </div>`;
+    document.getElementById("detailZoomImg").addEventListener("click", () => {
+      document.getElementById("lightboxImg").src = s._ticketImg;
+      document.getElementById("lightboxCap").textContent = `${s.artist} · ${s.date} · ${s.venue}`;
+      document.getElementById("lightboxOverlay").classList.add("open");
+    });
+    document.getElementById("detailOverlay").classList.add("open");
+  }
+
+  /* -----------------------------------------------------------
+   * 7. NATIVE 1080×1920 PNG POSTER EXPORTERS (Real WebGL + Embedded Fonts!)
+   * ----------------------------------------------------------- */
+  function roundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w/2, h/2);
+    ctx.beginPath(); ctx.moveTo(x+rr, y);
+    ctx.arcTo(x+w, y, x+w, y+h, rr); ctx.arcTo(x+w, y+h, x, y+h, rr);
+    ctx.arcTo(x, y+h, x, y, rr); ctx.arcTo(x, y, x+w, y, rr); ctx.closePath();
+  }
+  function drawCoverImg(ctx, im, x, y, w, h) {
+    if (!im || !im.complete || !im.naturalWidth) return;
+    const ir = im.naturalWidth / im.naturalHeight, tr = w / h;
+    let sx=0, sy=0, sw=im.naturalWidth, sh=im.naturalHeight;
+    if (ir > tr) { sw = sh * tr; sx = (im.naturalWidth - sw) / 2; }
+    else { sh = sw / tr; sy = (im.naturalHeight - sh) * 0.22; }
+    ctx.drawImage(im, sx, sy, sw, sh, x, y, w, h);
+  }
+  function trunc(ctx, text, maxW) {
+    let s = String(text || "");
+    if (ctx.measureText(s).width <= maxW) return s;
+    while (s.length > 1 && ctx.measureText(s + "…").width > maxW) s = s.slice(0, -1);
+    return s + "…";
+  }
+  function triggerDownload(canvas, filename) {
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  function createThermalPosterCanvas(palIdx, seed) {
+    const pal = THERMAL_PALETTES[palIdx] || THERMAL_PALETTES[0];
+    const c = document.createElement("canvas");
+    c.width = 1080; c.height = 1920;
+    const ctx = c.getContext("2d");
+    const bgC = document.createElement("canvas");
+    bgC.width = 1080; bgC.height = 1920;
+    const expThermal = createThermalRenderer(bgC);
+    if (expThermal) {
+      expThermal.render(1080, 1920, pal.stops, 1.4, seed);
+      ctx.drawImage(bgC, 0, 0);
+      expThermal.dispose();
+    } else {
+      ctx.fillStyle = "#08080D"; ctx.fillRect(0, 0, 1080, 1920);
+    }
+    const sc = ctx.createLinearGradient(0, 0, 0, 1920);
+    sc.addColorStop(0, "rgba(4,4,8,0.44)");
+    sc.addColorStop(0.4, "rgba(4,4,8,0.16)");
+    sc.addColorStop(1, "rgba(4,4,8,0.66)");
+    ctx.fillStyle = sc; ctx.fillRect(0, 0, 1080, 1920);
+    return { c, ctx, pal };
+  }
+
+  function drawPosterKicker(ctx, text, x, y, barColor) {
+    ctx.save();
+    ctx.fillStyle = barColor || "#E2FF3E";
+    ctx.fillRect(x, y - 14, 42, 5);
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.font = '800 24px "SF Mono", Menlo, monospace';
+    ctx.fillText(text, x + 58, y - 3);
+    ctx.restore();
+  }
+
+  function wrapTextLines(ctx, text, maxW, maxLines) {
+    const chars = Array.from(String(text || ""));
+    const lines = [];
+    let cur = "";
+    for (let i = 0; i < chars.length; i++) {
+      const next = cur + chars[i];
+      if (ctx.measureText(next).width > maxW && cur) {
+        lines.push(cur);
+        cur = chars[i];
+        if (lines.length === maxLines - 1) {
+          const rest = cur + chars.slice(i + 1).join("");
+          lines.push(trunc(ctx, rest, maxW));
+          return lines;
+        }
+      } else {
+        cur = next;
+      }
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function exportSlide1Poster(skipDownload) {
+    const { c, ctx, pal } = createThermalPosterCanvas(SLIDE_PALETTE_IDX[0], 1.2);
+    const kickerText = COMPUTED.isMultiYear ? `MULTI-YEAR ${META.title}` : `${YEAR_LABEL} ${META.title}`;
+    drawPosterKicker(ctx, kickerText, 72, 146, pal.accent);
+
+    ctx.save();
+    ctx.transform(1, 0, -0.15, 1, 0, 0);
+    ctx.fillStyle = "#E2FF3E";
+    ctx.font = '900 116px "Archivo Black", "Helvetica Neue", sans-serif';
+    ctx.fillText(YEAR_LABEL, 180, 680);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '900 158px "Archivo Black", "Helvetica Neue", sans-serif';
+    ctx.fillText(trunc(ctx, TITLE_LINES[0].toUpperCase(), 920), 204, 838);
+    if (TITLE_LINES[1]) ctx.fillText(trunc(ctx, TITLE_LINES[1].toUpperCase(), 920), 224, 982);
+    ctx.restore();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 68px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText(trunc(ctx, META.subtitle || "你的线下演出现场年度档案", 920), 72, 1084);
+    ctx.fillStyle = "#E2FF3E";
+    ctx.font = '800 28px "SF Mono", Menlo, monospace';
+    ctx.fillText(`${COMPUTED.totalShows} SHOWS · ${COMPUTED.totalCities} CITIES · ${COMPUTED.totalDistanceKm.toLocaleString("en-US")} KM`, 72, 1148);
+
+    ctx.fillStyle = "rgba(255,255,255,0.48)";
+    ctx.fillRect(72, 1590, 936, 3);
+
+    if (openingShow) {
+      const im = COVER_ELS.get(openingShow.id);
+      ctx.save(); roundRect(ctx, 72, 1640, 138, 138, 22); ctx.fillStyle = "#080B14"; ctx.fill(); ctx.clip();
+      drawCoverImg(ctx, im, 72, 1640, 138, 138); ctx.restore();
+      roundRect(ctx, 72, 1640, 138, 138, 22); ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = 4; ctx.stroke();
+
+      ctx.fillStyle = "#E2FF3E";
+      ctx.font = '800 24px "SF Mono", Menlo, monospace';
+      ctx.fillText("OPENING SHOW · 开篇第一场", 242, 1676);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = 'italic 900 64px "Smiley Sans", "PingFang SC", sans-serif';
+      ctx.fillText(trunc(ctx, `${openingShow.artist} · ${openingShow.city}`, 760), 242, 1738);
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.font = '600 28px "PingFang SC", "Helvetica Neue", sans-serif';
+      ctx.fillText(trunc(ctx, `${openingShow.date} · ${openingShow.venue}`, 760), 242, 1784);
+    }
+
+    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-01-cover.png`); showToast("已保存第 1 页高清海报"); }
+    return c;
+  }
+
+  function exportSlide2Poster(skipDownload) {
+    const { c, ctx } = createThermalPosterCanvas(SLIDE_PALETTE_IDX[1], 1.95);
+    drawPosterKicker(ctx, "02 / LIVE STATS", 72, 146, "#FFF1A6");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 84px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText("这些奔赴，组成你的现场版图", 72, 248);
+
+    const spanTxt = COMPUTED.isMultiYear
+      ? `${YEAR_LABEL} · 跨越 ${COMPUTED.years.length} 年 · ${COMPUTED.spanDays} 天现场记忆`
+      : `${YEAR_LABEL} · 全年现场轨迹`;
+    ctx.fillStyle = "#FFF1A6";
+    ctx.font = '700 28px "SF Mono", "PingFang SC", monospace';
+    ctx.fillText(spanTxt, 72, 310);
+
+    ctx.save();
+    ctx.transform(1, 0, -0.14, 1, 0, 0);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '900 270px "Archivo Black", sans-serif';
+    ctx.fillText(String(COMPUTED.totalShows), 178, 760);
+    ctx.restore();
+
+    ctx.fillStyle = "#FFF1A6";
+    ctx.font = 'italic 900 76px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText("场演出现场", 358, 710);
+    ctx.fillStyle = "rgba(255,255,255,0.90)";
+    ctx.font = '700 32px "PingFang SC", sans-serif';
+    ctx.fillText(`${COMPUTED.totalCities} 座城市 · ${COMPUTED.totalVenues} 座场馆`, 358, 768);
+
+    ctx.fillStyle = "rgba(255,255,255,0.52)";
+    ctx.fillRect(72, 856, 936, 3);
+
+    const distSub = COMPUTED.distanceMode === "from-home" && META.homeCity
+      ? `ONE-WAY FROM ${String(META.homeCity.enName || META.homeCity.name).toUpperCase()}`
+      : "SEQUENTIAL CITY-TO-CITY";
+    const rows = [
+      { k: "跨城奔赴里程", s: distSub, v: COMPUTED.totalDistanceKm.toLocaleString("en-US"), unit: "KM", y: 1018 },
+      { k: "累计票面消费", s: "FACE VALUE TOTAL", v: `${CURRENCY}${Math.round(COMPUTED.totalSpend).toLocaleString("en-US")}`, unit: "", y: 1290 }
+    ];
+    rows.forEach((r, idx) => {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = 'italic 900 62px "Smiley Sans", "PingFang SC", sans-serif';
+      ctx.fillText(r.k, 72, r.y);
+      ctx.fillStyle = "rgba(255,255,255,0.82)";
+      ctx.font = '700 24px "SF Mono", Menlo, monospace';
+      ctx.fillText(r.s, 72, r.y + 46);
+
+      ctx.save();
+      ctx.textAlign = "right";
+      ctx.transform(1, 0, -0.12, 1, 0, 0);
+      const ax = 1008 + (r.y + 18) * 0.12;
+      ctx.fillStyle = "#FFF1A6";
+      ctx.font = '900 108px "Archivo Black", sans-serif';
+      ctx.fillText(r.v + (r.unit ? " " : ""), r.unit ? ax - 76 : ax, r.y + 18);
+      if (r.unit) {
+        ctx.font = '900 44px "Archivo Black", sans-serif';
+        ctx.fillText(r.unit, ax, r.y + 18);
+      }
+      ctx.restore();
+
+      if (idx === 0) {
+        ctx.fillStyle = "rgba(255,255,255,0.48)";
+        ctx.fillRect(72, 1138, 936, 3);
+      }
+    });
+
+    ctx.fillStyle = "rgba(255,255,255,0.52)";
+    ctx.fillRect(72, 1740, 936, 3);
+
+    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-02-stats.png`); showToast("已保存第 2 页高清海报"); }
+    return c;
+  }
+
+  function exportGlobeSnapshot(skipDownload) {
+    const c = document.createElement("canvas");
+    c.width = 1080; c.height = 1920;
+    const ctx = c.getContext("2d");
+    const filtered = getFilteredShows();
+    drawStarsLayer(ctx, 1080, 1920, globeState, 1.4, 2.2);
+    const glOut = document.createElement("canvas");
+    glOut.width = 1080; glOut.height = 1920;
+    const expGl = createEarthGlobeRenderer(glOut);
+    if (expGl) {
+      if (abstractHeightCanvas) expGl.uploadHeight(abstractHeightCanvas);
+      expGl.render(1080, 1920, 540, 960, Math.min(1080, 1920) * GLOBE_BASE_RADIUS_FACTOR * globeState.zoom, globeState.lng, globeState.lat, globeState.variant, buildHotspotVectors(filtered), 1.4);
+      ctx.drawImage(glOut, 0, 0);
+      expGl.dispose();
+    }
+    const ovC = document.createElement("canvas"); ovC.width = 1080; ovC.height = 1920;
+    const projected = drawGlobeOverlays(ovC.getContext("2d"), 1080, 1920, globeState, filtered, 1.4, { centerYFrac: 0.50 });
+    ctx.drawImage(ovC, 0, 0);
+
+    // Draw editorial white-bordered photo bubbles with collision avoidance, leader ticks & city labels
+    const clusters = buildClusters(projected, 92);
+    resolveClusterCollisions(clusters, 1080, 1920, 148, 178, 96, 260, 320);
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.52)";
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = "round";
+    clusters.forEach(cl => {
+      if (Math.hypot(cl.x - cl.ax, cl.y - cl.ay) > 24) {
+        ctx.beginPath();
+        ctx.moveTo(cl.ax, cl.ay);
+        ctx.lineTo(cl.x, cl.y - 18);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.beginPath();
+        ctx.arc(cl.ax, cl.ay, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+    ctx.restore();
+    clusters.forEach(cl => {
+      const sz = 104, bx = cl.x - sz/2, by = cl.y - sz - 22;
+      if (cl.items.length > 1) {
+        ctx.save();
+        ctx.translate(bx + sz/2 + 8, by + sz/2 - 6);
+        ctx.rotate(0.09);
+        roundRect(ctx, -sz/2, -sz/2, sz, sz, 14);
+        ctx.fillStyle = "rgba(226,255,62,0.55)";
+        ctx.fill();
+        ctx.restore();
+      }
+      const im = COVER_ELS.get(cl.primary.id);
+      ctx.save(); roundRect(ctx, bx, by, sz, sz, 14); ctx.fillStyle = "#07070B"; ctx.fill(); ctx.clip();
+      drawCoverImg(ctx, im, bx, by, sz, sz); ctx.restore();
+      roundRect(ctx, bx, by, sz, sz, 14); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 4.5; ctx.stroke();
+
+      // Pointer triangle
+      ctx.fillStyle = "#FFFFFF";
+      ctx.beginPath();
+      ctx.moveTo(cl.x - 11, by + sz + 1);
+      ctx.lineTo(cl.x + 11, by + sz + 1);
+      ctx.lineTo(cl.x, by + sz + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      if (cl.items.length > 1) {
+        roundRect(ctx, bx + sz - 28, by - 14, 44, 44, 10);
+        ctx.fillStyle = "#E2FF3E"; ctx.fill();
+        ctx.strokeStyle = "#07070B"; ctx.lineWidth = 3.5; ctx.stroke();
+        ctx.fillStyle = "#07070B"; ctx.font = '900 24px "SF Mono", "Archivo Black", monospace';
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(cl.items.length), bx + sz - 6, by + 9);
+      }
+
+      // Crisp dark editorial city label tag
+      const cityLabel = cl.items.length > 1 ? `${cl.primary.city}等` : cl.primary.city;
+      ctx.font = '700 21px "SF Mono", "PingFang SC", monospace';
+      const tw = ctx.measureText(cityLabel).width;
+      const pw = tw + 26, ph = 34, px = cl.x - pw/2, py = by + sz + 22;
+      roundRect(ctx, px, py, pw, ph, 10);
+      ctx.fillStyle = "rgba(7,7,11,0.88)"; ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.24)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(cityLabel, cl.x, py + ph/2 + 1);
+    });
+
+    // Minimal top-left editorial filter bar
+    const cityCount = new Set(filtered.map(s => s.city)).size;
+    const fLabel = globeState.artistFilter !== "__ALL__"
+      ? globeState.artistFilter
+      : globeState.yearFilter !== "__ALL__" ? `${globeState.yearFilter} 年全部` : "全部艺人";
+    const summaryTxt = `${fLabel}  ·  ${filtered.length} 场  ·  ${cityCount} 城`;
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+    ctx.font = '700 25px "PingFang SC", "SF Mono", sans-serif';
+    const sw = Math.min(720, ctx.measureText(summaryTxt).width + 58);
+    roundRect(ctx, 64, 96, sw, 68, 18);
+    ctx.fillStyle = "rgba(7,7,11,0.82)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.26)"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillText(trunc(ctx, summaryTxt, sw - 50), 93, 139);
+
+    // Bottom-left unified Spotify 2026 editorial poster footer
+    drawPosterKicker(ctx, "03 / SOUNDWAVE GLOBE", 72, 1692, "#E2FF3E");
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 74px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText("你的现场声浪星图", 72, 1776);
+    ctx.fillStyle = "#E2FF3E";
+    ctx.font = '800 26px "SF Mono", "PingFang SC", monospace';
+    ctx.fillText(trunc(ctx, formatGlobeMetaLine(filtered, cityCount), 920), 72, 1832);
+
+    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-03-globe.png`); showToast("已保存第 3 页 3D 星图海报"); }
+    return c;
+  }
+
+  function exportSlide4Poster(skipDownload) {
+    const { c, ctx } = createThermalPosterCanvas(SLIDE_PALETTE_IDX[3], 3.45);
+    const item = finalTcList[activeTcIdx] || (SHOWS[0] ? { show: SHOWS[0], badge: "★ 精选收藏" } : null);
+    const s = item ? item.show : null;
+    drawPosterKicker(ctx, "04 / TRADING CARD", 72, 146, "#E2FF3E");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 84px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText("年度高光收藏卡", 72, 248);
+
+    if (s) {
+      const cx = 140, cy = 400, cw = 800, ch = 1220;
+      ctx.save();
+      ctx.shadowColor = "rgba(0,0,0,0.58)";
+      ctx.shadowBlur = 60;
+      ctx.shadowOffsetY = 28;
+      roundRect(ctx, cx, cy, cw, ch, 40);
+      ctx.fillStyle = "rgba(10,12,20,0.92)";
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle holographic diagonal sheen clipped to card
+      ctx.save();
+      roundRect(ctx, cx, cy, cw, ch, 40);
+      ctx.clip();
+      const hg = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch);
+      hg.addColorStop(0.18, "rgba(226,255,62,0.08)");
+      hg.addColorStop(0.45, "rgba(255,255,255,0.16)");
+      hg.addColorStop(0.55, "rgba(87,232,255,0.10)");
+      hg.addColorStop(0.75, "rgba(0,0,0,0)");
+      ctx.fillStyle = hg; ctx.fillRect(cx, cy, cw, ch);
+      ctx.restore();
+
+      roundRect(ctx, cx, cy, cw, ch, 40);
+      ctx.strokeStyle = "rgba(255,255,255,0.92)";
+      ctx.lineWidth = 5; ctx.stroke();
+
+      ctx.fillStyle = "#E2FF3E";
+      ctx.font = '800 22px "SF Mono", "PingFang SC", monospace';
+      ctx.fillText(item.badge, cx + 44, cy + 64);
+
+      // Artwork frame
+      const mx = cx + 44, my = cy + 92, mw = cw - 88, mh = 760;
+      const im = COVER_ELS.get(s.id);
+      ctx.save(); roundRect(ctx, mx, my, mw, mh, 24); ctx.fillStyle = "#0D0E14"; ctx.fill(); ctx.clip();
+      drawCoverImg(ctx, im, mx, my, mw, mh); ctx.restore();
+      roundRect(ctx, mx, my, mw, mh, 24); ctx.strokeStyle = "rgba(255,255,255,0.22)"; ctx.lineWidth = 2; ctx.stroke();
+
+      const bText = s.platform ? `${s.platform} · ${s.city}` : s.city;
+      ctx.font = '800 22px "SF Mono", "PingFang SC", monospace';
+      const bw = ctx.measureText(bText).width + 38;
+      roundRect(ctx, mx + 20, my + mh - 66, bw, 46, 10);
+      ctx.fillStyle = "rgba(6,6,10,0.84)"; ctx.fill();
+      ctx.fillStyle = "#E2FF3E";
+      ctx.fillText(bText, mx + 39, my + mh - 35);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = 'italic 900 72px "Smiley Sans", "PingFang SC", sans-serif';
+      ctx.fillText(trunc(ctx, s.artist, 500), cx + 44, my + mh + 92);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(255,255,255,0.62)";
+      ctx.font = '700 22px "SF Mono", Menlo, monospace';
+      ctx.fillText(String(s.artistEn || s.cityEn || "LIVE").toUpperCase(), cx + cw - 44, my + mh + 86);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.font = '600 28px "PingFang SC", "Helvetica Neue", sans-serif';
+      ctx.fillText(trunc(ctx, s.tour, cw - 88), cx + 44, my + mh + 144);
+
+      ctx.save();
+      ctx.setLineDash([10, 8]);
+      ctx.strokeStyle = "rgba(255,255,255,0.32)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cx + 44, my + mh + 184); ctx.lineTo(cx + cw - 44, my + mh + 184); ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(255,255,255,0.52)";
+      ctx.font = '700 20px "SF Mono", Menlo, monospace';
+      ctx.fillText("CITY / VENUE", cx + 44, my + mh + 226);
+      ctx.fillText("DATE & SEAT", cx + 468, my + mh + 226);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = '700 24px "SF Mono", "PingFang SC", monospace';
+      ctx.fillText(trunc(ctx, `${s.city} · ${s.venue}`, 400), cx + 44, my + mh + 266);
+      ctx.fillText(trunc(ctx, `${s.date} · ${(s.seat || "现场票").slice(0, 12)}`, 290), cx + 468, my + mh + 266);
+    }
+
+    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-04-card.png`); showToast("已保存第 4 页高光收藏卡"); }
+    return c;
+  }
+
+  function exportSlide5Poster(skipDownload) {
+    const { c, ctx } = createThermalPosterCanvas(SLIDE_PALETTE_IDX[4], 4.2);
+    drawPosterKicker(ctx, "05 / ARCHIVE WALL", 72, 146, "#E2FF3E");
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 84px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText("票根与现场瞬间", 72, 248);
+
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#E2FF3E";
+    ctx.font = '800 24px "SF Mono", Menlo, monospace';
+    ctx.fillText(YEAR_LABEL, 1008, 210);
+    ctx.fillText(`${SHOWS.length} STUBS`, 1008, 246);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "rgba(255,255,255,0.52)";
+    ctx.fillRect(72, 282, 936, 3);
+
+    const slots = [
+      { s: wallPool[0], x: 76,  y: 356, w: 468, h: 660, tilt: -0.032 },
+      { s: wallPool[1], x: 576, y: 356, w: 428, h: 660, tilt:  0.028 },
+      { s: wallPool[2], x: 76,  y: 1054, w: 468, h: 492, tilt:  0.026 },
+      { s: wallPool[3], x: 576, y: 1054, w: 428, h: 492, tilt: -0.030 }
+    ];
+    slots.forEach(sl => {
+      if (!sl.s) return;
+      ctx.save();
+      ctx.translate(sl.x + sl.w/2, sl.y + sl.h/2);
+      ctx.rotate(sl.tilt);
+      ctx.shadowColor = "rgba(0,0,0,0.52)"; ctx.shadowBlur = 42; ctx.shadowOffsetY = 20;
+      roundRect(ctx, -sl.w/2, -sl.h/2, sl.w, sl.h, 24);
+      ctx.fillStyle = "#0B0C12"; ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(sl.x + sl.w/2, sl.y + sl.h/2);
+      ctx.rotate(sl.tilt);
+      roundRect(ctx, -sl.w/2, -sl.h/2, sl.w, sl.h, 24); ctx.clip();
+      const im = COVER_ELS.get(sl.s.id);
+      drawCoverImg(ctx, im, -sl.w/2, -sl.h/2, sl.w, sl.h);
+      const capG = ctx.createLinearGradient(0, sl.h/2 - 150, 0, sl.h/2);
+      capG.addColorStop(0, "rgba(0,0,0,0)");
+      capG.addColorStop(1, "rgba(0,0,0,0.92)");
+      ctx.fillStyle = capG; ctx.fillRect(-sl.w/2, sl.h/2 - 150, sl.w, 150);
+
+      if (sl.s._isRealTicket) {
+        roundRect(ctx, sl.w/2 - 126, -sl.h/2 + 18, 108, 36, 8);
+        ctx.fillStyle = "rgba(6,6,10,0.82)"; ctx.fill();
+        ctx.fillStyle = "#E2FF3E";
+        ctx.font = '800 18px "PingFang SC", "SF Mono", sans-serif';
+        ctx.textAlign = "center"; ctx.fillText("实拍凭证", sl.w/2 - 72, -sl.h/2 + 43); ctx.textAlign = "left";
+      }
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = 'italic 900 42px "Smiley Sans", "PingFang SC", sans-serif';
+      ctx.fillText(trunc(ctx, sl.s.artist, sl.w - 44), -sl.w/2 + 22, sl.h/2 - 54);
+      ctx.fillStyle = "#E2FF3E";
+      ctx.font = '700 20px "SF Mono", "PingFang SC", monospace';
+      ctx.fillText(trunc(ctx, `${sl.s.date} · ${sl.s.city}`, sl.w - 44), -sl.w/2 + 22, sl.h/2 - 22);
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(sl.x + sl.w/2, sl.y + sl.h/2);
+      ctx.rotate(sl.tilt);
+      roundRect(ctx, -sl.w/2, -sl.h/2, sl.w, sl.h, 24);
+      ctx.strokeStyle = "rgba(255,255,255,0.90)"; ctx.lineWidth = 4; ctx.stroke();
+      ctx.restore();
+    });
+
+    ctx.fillStyle = "rgba(255,255,255,0.52)";
+    ctx.fillRect(72, 1620, 936, 3);
+    const ms = [
+      { k: "OPENING", v: openingShow ? openingShow.city : "—", s: openingShow ? openingShow.date.slice(2) : "" },
+      { k: "FARTHEST", v: farthestShow ? farthestShow.city : "—", s: farthestShow ? `${(farthestShow.distanceFromHomeKm || 0).toLocaleString("en-US")} km` : "" },
+      { k: "LATEST", v: closingShow ? closingShow.city : "—", s: closingShow ? closingShow.date.slice(2) : "" }
+    ];
+    ms.forEach((m, i) => {
+      const mx = 72 + i * 320;
+      ctx.fillStyle = "#E2FF3E";
+      ctx.font = '800 22px "SF Mono", Menlo, monospace';
+      ctx.fillText(m.k, mx, 1678);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = 'italic 900 54px "Smiley Sans", "PingFang SC", sans-serif';
+      ctx.fillText(m.v, mx, 1742);
+      ctx.fillStyle = "rgba(255,255,255,0.82)";
+      ctx.font = '700 24px "SF Mono", Menlo, monospace';
+      ctx.fillText(m.s, mx, 1784);
+    });
+
+    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-05-wall.png`); showToast("已保存第 5 页票根瞬间墙"); }
+    return c;
+  }
+
+  function exportSlide6Poster(skipDownload) {
+    const { c, ctx } = createThermalPosterCanvas(SLIDE_PALETTE_IDX[5], 4.95);
+    drawPosterKicker(ctx, "06 / SOUND STATUS & PERSONA", 72, 146, "#E2FF3E");
+
+    // Draw vector orbital star totem centered at (540, 560)
+    const tx = 540, ty = 560, sc = 2.45;
+    ctx.save();
+    ctx.translate(tx, ty);
+    ctx.scale(sc, sc);
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = "rgba(226,255,62,0.68)";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, 78, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+
+    const drawOrbit = (rotDeg, color, lw) => {
+      ctx.save();
+      ctx.rotate(rotDeg * Math.PI / 180);
+      ctx.strokeStyle = color; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.ellipse(0, 0, 68, 26, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    };
+    drawOrbit(-24, "#FFFFFF", 3);
+    drawOrbit(34, "#E2FF3E", 3);
+    drawOrbit(90, "rgba(87,232,255,0.85)", 2.4);
+
+    ctx.fillStyle = "#E2FF3E";
+    ctx.beginPath();
+    const star = [[0,-54],[8,-10],[54,0],[8,10],[0,54],[-8,10],[-54,0],[-8,-10]];
+    star.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]); });
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#07070B";
+    ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#E2FF3E";
+    ctx.font = '800 26px "SF Mono", Menlo, monospace';
+    ctx.fillText(PERSONA.code, 540, 862);
+
+    ctx.save();
+    ctx.transform(1, 0, -0.12, 1, 0, 0);
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.font = '900 38px "Archivo Black", sans-serif';
+    ctx.fillText(PERSONA.titleEn, 540 + 920 * 0.12, 920);
+    ctx.restore();
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 104px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText(trunc(ctx, PERSONA.titleZh, 920), 540, 1052);
+
+    ctx.fillStyle = "rgba(255,255,255,0.92)";
+    ctx.font = '500 34px "PingFang SC", "Helvetica Neue", sans-serif';
+    const dLines = wrapTextLines(ctx, PERSONA.description, 840, 3);
+    dLines.forEach((ln, i) => ctx.fillText(ln, 540, 1138 + i * 52));
+
+    const traitsStr = (PERSONA.traits || []).map(t => `# ${t}`).join("    ");
+    ctx.fillStyle = "#E2FF3E";
+    ctx.font = '700 28px "SF Mono", "PingFang SC", monospace';
+    ctx.fillText(trunc(ctx, traitsStr, 920), 540, 1296);
+
+    // 3-column Live DNA strip (matches DOM Slide 6)
+    ctx.fillStyle = "rgba(255,255,255,0.34)";
+    ctx.fillRect(72, 1352, 936, 2);
+    ctx.fillRect(72, 1492, 936, 2);
+    P6_DNA_ITEMS.forEach((d, i) => {
+      const cx = 72 + 156 + i * 312;
+      ctx.fillStyle = "rgba(255,255,255,0.68)";
+      ctx.font = '700 20px "SF Mono", Menlo, monospace';
+      ctx.fillText(d.k, cx, 1392);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = 'italic 900 44px "Smiley Sans", "PingFang SC", sans-serif';
+      ctx.fillText(trunc(ctx, d.v, 280), cx, 1442);
+      ctx.fillStyle = "#E2FF3E";
+      ctx.font = '700 20px "SF Mono", "PingFang SC", monospace';
+      ctx.fillText(trunc(ctx, d.s, 280), cx, 1474);
+    });
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "rgba(255,255,255,0.52)";
+    ctx.fillRect(72, 1554, 936, 3);
+
+    // Book cover
+    ctx.save();
+    ctx.translate(158, 1692);
+    ctx.rotate(-0.087);
+    ctx.shadowColor = "rgba(0,0,0,0.52)"; ctx.shadowBlur = 32; ctx.shadowOffsetY = 16;
+    roundRect(ctx, -78, -106, 156, 212, 16);
+    ctx.fillStyle = "#140D28"; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(158, 1692);
+    ctx.rotate(-0.087);
+    const bg = ctx.createLinearGradient(-78, -106, 78, 106);
+    bg.addColorStop(0, "#E2FF3E"); bg.addColorStop(1, "#6EF7FF");
+    roundRect(ctx, -72, -106, 150, 212, 14);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.fillStyle = "rgba(7,7,11,0.28)";
+    ctx.fillRect(-56, -106, 3, 212);
+    ctx.fillStyle = "#07070B";
+    ctx.font = '800 18px "SF Mono", Menlo, monospace';
+    ctx.fillText(YEAR_LABEL, -44, -68);
+    ctx.font = 'italic 900 32px "Smiley Sans", "PingFang SC", sans-serif';
+    wrapTextLines(ctx, PERSONA.bookTitle, 110, 3).forEach((ln, i) => ctx.fillText(ln, -44, 18 + i * 36));
+    ctx.restore();
+
+    ctx.fillStyle = "#E2FF3E";
+    ctx.font = '800 24px "SF Mono", Menlo, monospace';
+    ctx.fillText("YOUR LIVE YEAR AS A BOOK", 278, 1638);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 62px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText(trunc(ctx, `《${PERSONA.bookTitle}》`, 720), 278, 1712);
+    ctx.fillStyle = "rgba(255,255,255,0.86)";
+    ctx.font = '500 28px "PingFang SC", "Helvetica Neue", sans-serif';
+    ctx.fillText(trunc(ctx, PERSONA.bookSubtitle, 720), 278, 1766);
+
+    if (!skipDownload) { triggerDownload(c, `live-wrapped-${YEAR_LABEL}-06-persona.png`); showToast("已保存第 6 页年度人格海报"); }
+    return c;
+  }
+
+  function exportFinalPoster(skipDownload) {
+    const pal = THERMAL_PALETTES[activeSkinIdx];
+    const c = document.createElement("canvas");
+    c.width = 1080; c.height = 1920;
+    const ctx = c.getContext("2d");
+
+    // 1. Render full-res 1080×1920 WebGL Spotify 2026 Thermal Shader directly!
+    const bgC = document.createElement("canvas");
+    bgC.width = 1080; bgC.height = 1920;
+    const expThermal = createThermalRenderer(bgC);
+    if (expThermal) {
+      expThermal.render(1080, 1920, pal.stops, 1.4, 1.2 + activeSkinIdx * 0.9);
+      ctx.drawImage(bgC, 0, 0);
+      expThermal.dispose();
+    } else {
+      ctx.fillStyle = "#08080D"; ctx.fillRect(0, 0, 1080, 1920);
+    }
+
+    // Subtle legibility scrim
+    const sc = ctx.createLinearGradient(0, 0, 0, 1920);
+    sc.addColorStop(0, "rgba(4,4,8,0.46)");
+    sc.addColorStop(0.4, "rgba(4,4,8,0.16)");
+    sc.addColorStop(1, "rgba(4,4,8,0.68)");
+    ctx.fillStyle = sc; ctx.fillRect(0, 0, 1080, 1920);
+
+    // 2. Slanted Header Wordmark
+    ctx.fillStyle = pal.accent;
+    ctx.font = '800 30px "SF Mono", Menlo, monospace';
+    ctx.fillText(`${YEAR_LABEL} LIVE ARCHIVE`, 72, 136);
+
+    ctx.save();
+    ctx.transform(1, 0, -0.14, 1, 0, 0);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = '900 116px "Archivo Black", "Helvetica Neue", sans-serif';
+    ctx.fillText(trunc(ctx, TITLE_LINES[0].toUpperCase(), 620), 104, 268);
+    if (TITLE_LINES[1]) ctx.fillText(trunc(ctx, TITLE_LINES[1].toUpperCase(), 620), 120, 374);
+    ctx.restore();
+
+    // 3. Embedded Soundwave WebGL 3D Globe Orb
+    const gC = document.createElement("canvas"); gC.width = 300; gC.height = 300;
+    const gCtx = gC.getContext("2d");
+    const orbView = { lng: GLOBE_DEFAULT_VIEW.lng, lat: GLOBE_DEFAULT_VIEW.lat, zoom: 1.0 };
+    drawStarsLayer(gCtx, 300, 300, orbView, 1.4, 0.9);
+    const glOrb = document.createElement("canvas"); glOrb.width = 300; glOrb.height = 300;
+    const expOrb = createEarthGlobeRenderer(glOrb);
+    if (expOrb) {
+      if (abstractHeightCanvas) expOrb.uploadHeight(abstractHeightCanvas);
+      expOrb.render(300, 300, 150, 150, 132, orbView.lng, orbView.lat, globeState.variant, buildHotspotVectors(SHOWS), 1.4);
+      gCtx.drawImage(glOrb, 0, 0);
+      expOrb.dispose();
+    }
+    const ovOrb = document.createElement("canvas"); ovOrb.width = 300; ovOrb.height = 300;
+    drawGlobeOverlays(ovOrb.getContext("2d"), 300, 300, orbView, SHOWS, 1.4, {
+      centerYFrac: 0.5, scaleOverride: 0.95, drawOrbit: false
+    });
+    gCtx.drawImage(ovOrb, 0, 0);
+
+    ctx.save(); ctx.beginPath(); ctx.arc(872, 256, 132, 0, Math.PI*2); ctx.clip();
+    ctx.drawImage(gC, 740, 124, 264, 264); ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,0.82)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(872, 256, 132, 0, Math.PI*2); ctx.stroke();
+
+    // 4. Top 5 Artists Ranked by Show Count
+    ctx.fillStyle = "rgba(255,255,255,0.86)";
+    ctx.font = '800 24px "SF Mono", Menlo, monospace';
+    ctx.fillText("TOP ARTISTS · 年度现场艺人榜", 72, 488);
+    ctx.fillStyle = "rgba(255,255,255,0.62)";
+    ctx.fillRect(72, 510, 936, 3);
+
+    topListArtists.forEach((it, i) => {
+      const ry = 562 + i * 164;
+      ctx.fillStyle = pal.accent;
+      ctx.font = '900 42px "Archivo Black", sans-serif';
+      ctx.fillText(String(i + 1).padStart(2, "0"), 72, ry + 78);
+
+      const im = COVER_ELS.get(it.primaryShow.id);
+      ctx.save(); roundRect(ctx, 162, ry + 8, 108, 108, 14); ctx.clip();
+      drawCoverImg(ctx, im, 162, ry + 8, 108, 108); ctx.restore();
+      roundRect(ctx, 162, ry + 8, 108, 108, 14); ctx.strokeStyle = "rgba(255,255,255,0.82)"; ctx.lineWidth = 3; ctx.stroke();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = 'italic 900 58px "Smiley Sans", "PingFang SC", sans-serif';
+      ctx.fillText(trunc(ctx, it.artist, 520), 298, ry + 64);
+
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.font = '700 24px "SF Mono", "PingFang SC", monospace';
+      ctx.fillText(trunc(ctx, it.metaText, 520), 298, ry + 106);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = pal.accent;
+      ctx.font = '700 24px "SF Mono", Menlo, monospace';
+      ctx.fillText(it.rightTag, 1008, ry + 72);
+      ctx.textAlign = "left";
+    });
+
+    // 5. Hairline 3-column Stats Bar
+    const sy = 1430;
+    ctx.fillStyle = "rgba(255,255,255,0.68)";
+    ctx.fillRect(72, sy, 936, 3);
+    ctx.fillRect(72, sy + 188, 936, 3);
+
+    const stItems = [
+      { n: `${COMPUTED.totalShows} 场`, l: `${COMPUTED.totalCities} 座城市 · ${COMPUTED.totalVenues} 馆` },
+      { n: COMPUTED.totalDistanceKm >= 1000 ? `${(COMPUTED.totalDistanceKm/1000).toFixed(1)}k` : String(COMPUTED.totalDistanceKm), l: "跨城奔赴 KM" },
+      { n: `${CURRENCY}${Math.round(COMPUTED.totalSpend)}`, l: "票面累计消费" }
+    ];
+    stItems.forEach((it, i) => {
+      const bx = 72 + i * 320;
+      ctx.fillStyle = pal.accent;
+      ctx.font = '900 68px "Archivo Black", "PingFang SC", sans-serif';
+      ctx.fillText(trunc(ctx, it.n, 290), bx, sy + 102);
+      ctx.fillStyle = "rgba(255,255,255,0.86)";
+      ctx.font = '700 24px "PingFang SC", "SF Mono", monospace';
+      ctx.fillText(it.l, bx, sy + 150);
+    });
+
+    // 6. Persona & Footer Signature
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.font = '800 24px "SF Mono", Menlo, monospace';
+    ctx.fillText(PERSONA.code, 72, 1690);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = 'italic 900 58px "Smiley Sans", "PingFang SC", sans-serif';
+    ctx.fillText(trunc(ctx, PERSONA.titleZh, 920), 72, 1764);
+
+    ctx.fillStyle = pal.accent;
+    ctx.font = '700 26px "SF Mono", Menlo, monospace';
+    ctx.fillText(`《${PERSONA.bookTitle}》`, 72, 1832);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
+    ctx.fillText(`SKIN // ${pal.name}`, 1008, 1832);
+    ctx.textAlign = "left";
+
+    if (!skipDownload) {
+      triggerDownload(c, `live-wrapped-${YEAR_LABEL}-${pal.id}.png`);
+      showToast(`已导出 ${pal.name} 9:16 高清海报`);
+    }
+    return c;
+  }
+
+  function exportSlideImage(idx, skipDownload) {
+    const exporters = [
+      exportSlide1Poster,
+      exportSlide2Poster,
+      exportGlobeSnapshot,
+      exportSlide4Poster,
+      exportSlide5Poster,
+      exportSlide6Poster,
+      exportFinalPoster
+    ];
+    const fn = exporters[idx] || exportFinalPoster;
+    return fn(skipDownload);
+  }
+  document.getElementById("exportPosterBtn").addEventListener("click", () => exportFinalPoster(false));
+  document.getElementById("globalSaveBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    exportSlideImage(currentSlide, false);
+  });
+
+  /* -----------------------------------------------------------
+   * 8. MAIN ANIMATION LOOP, NAVIGATION & HASH DEEP-LINKING
+   * ----------------------------------------------------------- */
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const totalSlides = slides.length;
+  const progressBar = document.getElementById("progressBar");
+  const phoneFrame = document.getElementById("phoneFrame");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  progressBar.innerHTML = slides.map((_, i) => `
+    <button class="progress-seg" type="button" data-go="${i}" aria-label="第 ${i + 1} 页">
+      <span class="progress-track"><span class="progress-fill"></span></span>
+    </button>`).join("");
+  const segs = Array.from(progressBar.querySelectorAll(".progress-seg"));
+
+  let currentSlide = 0;
+  function goToSlide(idx, opts) {
+    const skipAnim = opts && opts.skipAnim;
+    const next = Math.max(0, Math.min(totalSlides - 1, idx));
+    currentSlide = next;
+    slides.forEach((el, i) => el.classList.toggle("active", i === next));
+    segs.forEach((seg, i) => { seg.classList.toggle("done", i < next); seg.classList.toggle("active", i === next); });
+    phoneFrame.classList.toggle("globe-active", next === 2);
+    phoneFrame.classList.toggle("final-active", next === 6);
+    prevBtn.disabled = next === 0;
+    nextBtn.disabled = next === totalSlides - 1;
+
+    currentPalIdx = next === 6 ? activeSkinIdx : SLIDE_PALETTE_IDX[next];
+    targetSeed = 1.2 + next * 0.75 + (next === 6 ? activeSkinIdx * 0.9 : 0);
+
+    if (next !== 2) renderThermalOnce(currentPalIdx, 1.4, targetSeed);
+    if (next === 1) { if (skipAnim) setFinalStatsText(); else runCountUps(); }
+    if (next === 2) { resetGlobePinsForEntrance(); resizeGlobeCanvases(); drawGlobeFrame(1.4); }
+    if (next === 6) renderMiniGlobe();
+  }
+
+  // Gentle 60fps loop for live thermal motion & 3D globe inertia
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
+    const t = ts * 0.001;
+    if (currentSlide === 2) {
+      if (globeState.autoFly) {
+        const dl = shortestLngDiff(globeState.lng, globeState.targetLng);
+        const dLat = globeState.targetLat - globeState.lat;
+        const dZ = globeState.targetZoom - globeState.zoom;
+        globeState.lng += dl * 0.12; globeState.lat += dLat * 0.12; globeState.zoom += dZ * 0.12;
+        if (Math.abs(dl) < 0.08 && Math.abs(dLat) < 0.08 && Math.abs(dZ) < 0.01) {
+          globeState.lng = globeState.targetLng; globeState.lat = globeState.targetLat; globeState.zoom = globeState.targetZoom;
+          globeState.autoFly = false;
+        }
+      } else if (!globeState.dragging) {
+        globeState.lng += globeState.velLng;
+        globeState.lat = Math.max(-68, Math.min(72, globeState.lat + globeState.velLat));
+        globeState.velLng *= 0.92; globeState.velLat *= 0.92;
+        if (Math.abs(globeState.velLng) < 0.01) globeState.velLng = 0;
+        if (Math.abs(globeState.velLat) < 0.01) globeState.velLat = 0;
+      }
+      drawGlobeFrame(t);
+    } else if (thermalRenderer) {
+      const targetStops = THERMAL_PALETTES[currentPalIdx].stops;
+      for (let i = 0; i < 5; i++) {
+        for (let ch = 0; ch < 3; ch++) {
+          currentStops[i][ch] += (targetStops[i][ch] - currentStops[i][ch]) * 0.09;
+        }
+      }
+      thermalRenderer.render(thermalSize.w, thermalSize.h, currentStops, t + 1.4, targetSeed);
+    }
+  }
+  requestAnimationFrame(tick);
+
+  segs.forEach(s => s.addEventListener("click", () => goToSlide(Number(s.dataset.go))));
+  prevBtn.addEventListener("click", () => goToSlide(currentSlide - 1));
+  nextBtn.addEventListener("click", () => goToSlide(currentSlide + 1));
+
+  document.getElementById("slidesDeck").addEventListener("click", e => {
+    if (currentSlide === 2) return;
+    if (e.target.closest("button, a, .wall-item, .trading-card, .p1-opening, .skin-btn, .receipt-btn, .p7-controls, .tc-switcher, .overlay, .filter-popover, .globe-topbar, .globe-bottom")) return;
+    const rect = phoneFrame.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    if (relX < 0.30) goToSlide(currentSlide - 1);
+    else if (relX > 0.66) goToSlide(currentSlide + 1);
+  });
+
+  window.addEventListener("resize", () => {
+    thermalSize = resizeThermalBg();
+    if (currentSlide === 2) { resizeGlobeCanvases(); drawGlobeFrame(1.4); }
+  });
+  window.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      document.querySelectorAll(".overlay.open").forEach(o => o.classList.remove("open", "instant"));
+      filterPopover.classList.remove("open", "instant"); filterPill.classList.remove("open");
+      return;
+    }
+    if (e.key === "ArrowRight") goToSlide(currentSlide + 1);
+    else if (e.key === "ArrowLeft") goToSlide(currentSlide - 1);
+  });
+
+  let sx = null, sy = null;
+  phoneFrame.addEventListener("touchstart", e => {
+    if (currentSlide === 2 || e.target.closest(".overlay.open")) return;
+    if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+  }, { passive: true });
+  phoneFrame.addEventListener("touchend", e => {
+    if (sx == null || currentSlide === 2) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    sx = null;
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) goToSlide(currentSlide + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+
+  document.getElementById("openReceiptBtn").addEventListener("click", e => {
+    e.stopPropagation(); document.getElementById("receiptOverlay").classList.add("open");
+  });
+  document.getElementById("closeReceiptBtn").addEventListener("click", () => {
+    document.getElementById("receiptOverlay").classList.remove("open", "instant");
+  });
+  document.querySelectorAll(".overlay").forEach(ov => {
+    ov.addEventListener("click", e => { if (e.target === ov) ov.classList.remove("open", "instant"); });
+  });
+
+  // Verification helper (tests all 7 slide 1080×1920 exporters)
+  window.__LW_EXPORT_TEST__ = function () {
+    try {
+      const slideLens = [];
+      let allSlidesOk = true;
+      for (let i = 0; i < totalSlides; i++) {
+        const cv = exportSlideImage(i, true);
+        const url = cv ? cv.toDataURL("image/png") : "";
+        const ok = url.startsWith("data:image/png;base64,") && url.length > 50000;
+        if (!ok) allSlidesOk = false;
+        slideLens.push(url.length);
+      }
+      return {
+        ok: allSlidesOk,
+        allSlidesOk,
+        slideLens,
+        len: slideLens[6] || 0,
+        skin: THERMAL_PALETTES[activeSkinIdx].id,
+        webglThermal: Boolean(thermalRenderer),
+        webglGlobe: Boolean(globeRenderer)
+      };
+    } catch (err) { return { ok: false, error: String(err) }; }
+  };
+
+  function bootFromHash() {
+    const params = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    const sp = Number(params.get("slide"));
+    const initSlide = Number.isFinite(sp) && sp >= 1 && sp <= totalSlides ? sp - 1 : 0;
+    if (params.get("skin")) applySkin(params.get("skin"));
+    const gm = (params.get("globeMode") || "").toLowerCase();
+    if (gm === "wave" || gm === "soundwave" || gm === "deep") {
+      globeState.variant = 1;
+    } else if (gm === "liquid" || gm === "prism") {
+      globeState.variant = 0;
+    }
+    if (params.has("zoom")) {
+      const z = Number(params.get("zoom"));
+      if (Number.isFinite(z)) globeState.zoom = globeState.targetZoom = Math.max(GLOBE_MIN_ZOOM, Math.min(GLOBE_MAX_ZOOM, z));
+    }
+    if (params.has("lat")) {
+      const la = Number(params.get("lat"));
+      if (Number.isFinite(la)) globeState.lat = globeState.targetLat = Math.max(-68, Math.min(72, la));
+    }
+    if (params.has("lng")) {
+      const ln = Number(params.get("lng"));
+      if (Number.isFinite(ln)) globeState.lng = globeState.targetLng = ln;
+    }
+    if (params.has("time")) {
+      const tm = Number(params.get("time"));
+      if (Number.isFinite(tm)) globeState.fixedTime = tm;
+    }
+    goToSlide(initSlide, { skipAnim: initSlide === 1 });
+    if (params.get("receipt") === "1") document.getElementById("receiptOverlay").classList.add("instant", "open");
+    if (params.get("filter") === "1") { filterPopover.classList.add("instant", "open"); filterPill.classList.add("open"); }
+    if (params.get("detail")) {
+      const targetShow = SHOWS.find(s => s.id === params.get("detail"));
+      if (targetShow) { document.getElementById("detailOverlay").classList.add("instant"); openShowDetail(targetShow); }
+    }
+    if (params.get("exportTest") === "1") {
+      setTimeout(() => { document.documentElement.dataset.exportTest = JSON.stringify(window.__LW_EXPORT_TEST__()); }, 600);
+    }
+    if (params.has("previewExport")) {
+      const pe = Number(params.get("previewExport"));
+      if (Number.isFinite(pe) && pe >= 1 && pe <= totalSlides) {
+        setTimeout(() => {
+          const cv = exportSlideImage(pe - 1, true);
+          const url = cv.toDataURL("image/png");
+          document.body.innerHTML = `<div style="margin:0;background:#000;display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;"><img src="${url}" style="max-width:100vw;max-height:100vh;object-fit:contain;display:block;"/></div>`;
+        }, 650);
+      }
+    }
+  }
+  bootFromHash();
+})();
+</script>
+</body>
+</html>
