@@ -90,7 +90,7 @@ def compress_image_to_data_uri(
                     oy = max(0, min(ih - 1, round(ih * yp)))
                     cw = max(1, min(iw - ox, round(iw * wp)))
                     ch = max(1, min(ih - oy, round(ih * hp)))
-                    cropped = Path(tmpdir) / "cropped.png"
+                    cropped = Path(tmpdir) / f"cropped{img_path.suffix or '.png'}"
                     # Copy first so we never mutate user's source image
                     shutil.copy2(img_path, cropped)
                     res_crop = subprocess.run(
